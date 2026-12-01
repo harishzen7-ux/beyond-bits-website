@@ -1,6 +1,10 @@
 import React from 'react';
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  introDocked: boolean;
+}
+
+export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
   const navItems = [
     { name: 'Home', path: '#home' },
     { name: 'Inside BNB', path: '#inside-bnb' },
@@ -26,7 +30,15 @@ export const Header: React.FC = () => {
             className="inline-flex items-center min-h-[44px] text-xl font-extrabold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             aria-label="Beyond Bits home"
           >
-            <img src="/bnb-logo.png" alt="Beyond Bits" className="h-10 w-auto object-contain" />
+            <img
+              src="/bnb-particle-logo.png"
+              alt="Beyond Bits"
+              data-brand-logo
+              aria-hidden={!introDocked}
+              draggable="false"
+              className="h-10 w-auto object-contain"
+              style={{ opacity: introDocked ? 1 : 0 }}
+            />
           </a>
 
           <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-center gap-xs md:gap-sm">

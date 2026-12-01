@@ -1,11 +1,110 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ParticleSequence } from '../components/ParticleSequence';
 
-export const Home: React.FC = () => {
+interface HomeProps {
+  onIntroDocked: () => void;
+}
+
+export const Home: React.FC<HomeProps> = ({ onIntroDocked }) => {
+  const readingSectionRef = useRef<HTMLElement>(null);
+  const questionParagraphRef = useRef<HTMLParagraphElement>(null);
+  const questionRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const [focusedQuestion, setFocusedQuestion] = useState(-1);
+  const [readingProgress, setReadingProgress] = useState(0);
+
+  useEffect(() => {
+    const section = readingSectionRef.current;
+    if (!section) return;
+
+    const revealTargets = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-reading-reveal]'),
+    );
+
+    if (typeof IntersectionObserver === 'undefined') {
+      revealTargets.forEach((target) => target.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 },
+    );
+
+    revealTargets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let animationFrame = 0;
+
+    const updateReadingProgress = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(() => {
+        const section = readingSectionRef.current;
+        if (!section) return;
+
+        const bounds = section.getBoundingClientRect();
+        const progress = Math.min(
+          1,
+          Math.max(0, (window.innerHeight - bounds.top) / (section.offsetHeight + window.innerHeight)),
+        );
+        setReadingProgress(progress);
+
+        const questions = questionParagraphRef.current;
+        if (!questions) return;
+
+        const questionBounds = questions.getBoundingClientRect();
+        const focusLine = window.innerHeight * 0.48;
+
+        if (questionBounds.top > focusLine) {
+          setFocusedQuestion(-1);
+          return;
+        }
+
+        if (questionBounds.bottom < focusLine) {
+          setFocusedQuestion(1);
+          return;
+        }
+
+        let closestQuestion = -1;
+        let closestDistance = Number.POSITIVE_INFINITY;
+        questionRefs.current.forEach((question, index) => {
+          if (!question) return;
+          const questionCenter = question.getBoundingClientRect().top
+            + question.getBoundingClientRect().height / 2;
+          const distance = Math.abs(questionCenter - focusLine);
+          if (distance < closestDistance) {
+            closestQuestion = index;
+            closestDistance = distance;
+          }
+        });
+
+        if (closestQuestion >= 0) setFocusedQuestion(closestQuestion);
+      });
+    };
+
+    window.addEventListener('scroll', updateReadingProgress, { passive: true });
+    window.addEventListener('resize', updateReadingProgress);
+    updateReadingProgress();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('scroll', updateReadingProgress);
+      window.removeEventListener('resize', updateReadingProgress);
+    };
+  }, []);
+
   return (
     <>
-      {/* Hero Section */}
-      <section id="home" className="scroll-mt-32 min-h-screen bg-background border-b border-outline-subtle">
-        <div className="fluid-container pt-lg md:pt-xl pb-lg md:pb-2xl">
+      <ParticleSequence onDocked={onIntroDocked}>
+        <div className="fluid-container particle-hero-inner pt-lg md:pt-xl pb-lg md:pb-2xl">
           <div className="hero-meta mb-2xl flex flex-wrap items-center justify-between gap-sm border-b border-outline-subtle pb-md">
             <span>STUDENT-LED QUANTUM COMPUTING CLUB</span>
             <span>RAJALAKSHMI ENGINEERING COLLEGE</span>
@@ -25,12 +124,6 @@ export const Home: React.FC = () => {
               >
                 <span className="font-label text-label-lg">Explore the Club <span aria-hidden="true">→</span></span>
               </a>
-              <a
-                href="#team"
-                className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-transparent text-button-outline-text border border-button-outline hover:bg-surface hover:border-interactive hover:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-              >
-                <span className="font-label text-label-lg">Meet the Team</span>
-              </a>
             </div>
 
             <p className="mt-[50px] font-body text-body-md text-on-surface-muted max-w-[640px] text-pretty">
@@ -38,134 +131,98 @@ export const Home: React.FC = () => {
               {' '}through ideas, experiments, and collaboration.
             </p>
           </div>
-
         </div>
-      </section>
+      </ParticleSequence>
 
-      {/* Welcome & 3-Step Learning Path Section */}
-      <section id="learning-path" className="bg-background border-b border-outline-subtle">
-        <div className="fluid-container py-lg md:py-xl lg:py-2xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-center">
-          {/* Left: Welcome Copy */}
-          <div className="lg:col-span-6 flex flex-col gap-md">
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-              Welcome to Beyond Bits
-            </h2>
-            <p className="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
-              Welcome to Beyond Bits (BNB), the Quantum Computing Club of Rajalakshmi Engineering College. We&apos;re a student-led community where you can explore questions like these through discussion, hands-on experiments, and collaborative projects.
-            </p>
-            <p className="font-body text-body-md text-on-surface-muted max-w-prose text-pretty">
-              Whether you&apos;re hearing about qubits for the first time or already building quantum circuits, there&apos;s room to ask questions, test ideas, and share what you learn.
-            </p>
-          </div>
+      <section
+        id="learning-path"
+        ref={readingSectionRef}
+        className="known-section bg-background border-b border-outline-subtle"
+      >
+        <div className="fluid-container py-2xl md:py-4xl">
+          <div className="known-reading-layout">
+            <div className="known-progress-track hidden lg:block" aria-hidden="true">
+              <span
+                className="known-progress-fill"
+                style={{ transform: `scaleY(${readingProgress})` }}
+              />
+            </div>
 
-          {/* Right: 3-Step Learning Path */}
-          <div className="lg:col-span-6 flex flex-col gap-sm md:gap-[12px]">
-            {/* Step 01 */}
-            <article className="flex flex-col gap-xs p-md rounded bg-surface border border-outline">
-              <header className="flex items-center gap-sm">
-                <span className="inline-flex items-center justify-center px-sm py-xs rounded-sm bg-secondary text-on-secondary tabular-nums">
-                  <span className="font-label text-label-sm">01</span>
+            <div className="known-copy">
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                Beyond the Known
+              </h2>
+
+              <p
+                className="known-reveal known-opening font-body text-body-lg text-on-surface-muted text-pretty"
+                data-reading-reveal
+              >
+                Every technology we use today began with someone questioning what already existed.
+              </p>
+
+              <p
+                ref={questionParagraphRef}
+                className="known-reveal known-questions font-headline text-on-surface text-pretty"
+                data-reading-reveal
+              >
+                <span
+                  ref={(element) => {
+                    questionRefs.current[0] = element;
+                  }}
+                  className={`known-question${focusedQuestion === 0 ? ' is-focused' : ''}`}
+                >
+                  What if computing could work very differently?
                 </span>
-                <h3 className="font-headline text-title-lg text-accent">Basics</h3>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  Start with the basics of qubits, superposition, and entanglement.
-                </p>
-              </div>
-            </article>
-
-            {/* Step 02 */}
-            <article className="flex flex-col gap-xs p-md rounded bg-surface border border-outline">
-              <header className="flex items-center gap-sm">
-                <span className="inline-flex items-center justify-center px-sm py-xs rounded-sm bg-secondary text-on-secondary tabular-nums">
-                  <span className="font-label text-label-sm">02</span>
+                {' '}
+                <span
+                  ref={(element) => {
+                    questionRefs.current[1] = element;
+                  }}
+                  className={`known-question${focusedQuestion === 1 ? ' is-focused' : ''}`}
+                >
+                  What if the limits we know today were only the beginning of something bigger?
                 </span>
-                <h3 className="font-headline text-title-lg text-accent">Circuits</h3>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  Then build simple circuits, run them on simulators, and compare what you predicted with what you observed.
-                </p>
-              </div>
-            </article>
+              </p>
 
-            {/* Step 03 */}
-            <article className="flex flex-col gap-xs p-md rounded bg-surface border border-outline">
-              <header className="flex items-center gap-sm">
-                <span className="inline-flex items-center justify-center px-sm py-xs rounded-sm bg-secondary text-on-secondary tabular-nums">
-                  <span className="font-label text-label-sm">03</span>
-                </span>
-                <h3 className="font-headline text-title-lg text-accent">Algorithms &amp; research</h3>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  As you build confidence, you can explore quantum algorithms and take on research-oriented projects with fellow students.
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
+              <p
+                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                data-reading-reveal
+              >
+                Beyond Bits (BNB), the Quantum Computing and Technology Club of Rajalakshmi Engineering College, is a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
+              </p>
 
-      {/* Explore the Club Section */}
-      <section className="bg-background">
-        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Explore the club
-          </h2>
+              <p
+                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                data-reading-reveal
+              >
+                From classical computing and programming to quantum concepts and emerging technologies, BNB brings learning, experimentation and research together under one roof.
+              </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-md">
-            {/* Card 1: Inside BNB */}
-            <a
-              href="#inside-bnb"
-              className="group flex flex-col justify-start gap-sm min-h-[44px] h-full p-md md:p-[20px] rounded bg-surface border border-outline hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-            >
-              <header className="flex items-center justify-between gap-md">
-                <h3 className="font-headline text-title-lg text-accent">Inside BNB</h3>
-                <span className="material-symbols-outlined text-title-lg text-accent" aria-hidden="true">arrow_forward</span>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  Discover why Beyond Bits began, what we explore, and how you can find your place in the community.
-                </p>
-              </div>
-            </a>
+              <p
+                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                data-reading-reveal
+              >
+                Here, ideas are discussed, concepts are challenged, experiments don&apos;t always go as planned and every attempt becomes a chance to learn something new.
+              </p>
 
-            {/* Card 2: Vision & Mission */}
-            <a
-              href="#vision-mission"
-              className="group flex flex-col justify-start gap-sm min-h-[44px] h-full p-md md:p-[20px] rounded bg-surface border border-outline hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-            >
-              <header className="flex items-center justify-between gap-md">
-                <h3 className="font-headline text-title-lg text-accent">Vision &amp; Mission</h3>
-                <span className="material-symbols-outlined text-title-lg text-accent" aria-hidden="true">arrow_forward</span>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  To build an active, inclusive and innovation-driven student community that develops Quantum Computing competence, creative problem-solving, teamwork and readiness for future academic and career opportunities.
-                </p>
-              </div>
-            </a>
+              <p
+                className="known-reveal known-breakthrough font-body text-body-lg text-on-surface text-pretty"
+                data-reading-reveal
+              >
+                Because the next breakthrough doesn&apos;t necessarily come from knowing more. Sometimes, it comes from thinking differently.
+              </p>
 
-            {/* Card 3: Team */}
-            <a
-              href="#team"
-              className="group flex flex-col justify-start gap-sm min-h-[44px] h-full p-md md:p-[20px] rounded bg-surface border border-outline hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-            >
-              <header className="flex items-center justify-between gap-md">
-                <h3 className="font-headline text-title-lg text-accent">Team</h3>
-                <span className="material-symbols-outlined text-title-lg text-accent" aria-hidden="true">arrow_forward</span>
-              </header>
-              <div>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  Meet the Faculty Coordinators who guide the club and the Student Team who run it.
+              <div className="known-reveal known-signoff" data-reading-reveal>
+                <p className="font-headline text-title-lg text-on-surface">
+                  This is BNB, the Quantum computing club of REC!
                 </p>
+                <span className="known-signoff-line" aria-hidden="true" />
               </div>
-            </a>
+            </div>
           </div>
         </div>
       </section>
+
     </>
   );
 };

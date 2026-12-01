@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
@@ -7,11 +7,12 @@ import { Team } from './pages/Team';
 import { usePageTitle } from './hooks/usePageTitle';
 
 export const App: React.FC = () => {
+  const [introDocked, setIntroDocked] = useState(false);
   usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
 
   return (
-    <Layout>
-      <Home />
+    <Layout introDocked={introDocked}>
+      <Home onIntroDocked={() => setIntroDocked(true)} />
       <About />
       <VisionMission />
       <Team />
