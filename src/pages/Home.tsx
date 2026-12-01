@@ -150,12 +150,12 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
         <div className="homepage-particle-layer" aria-hidden="true">
           <Particles
             particleColors={['#4143ff', '#7da5ff', '#000389']}
-            particleCount={100}
-            particleSpread={15}
-            speed={0.05}
+            particleCount={110}
+            particleSpread={20}
+            speed={0.10}
             particleBaseSize={100}
-            glow={0.75}
-            twinkle={0.3}
+            glow={1.00}
+            twinkle={0.75}
             moveParticlesOnHover
             hoverEffect="parallax"
             sizeRandomness={1}
@@ -193,9 +193,14 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
               </div>
 
               <div className="known-copy">
-                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-                  Beyond the Known
-                </h2>
+                <div className="known-heading">
+                  <p className="font-label text-label-sm uppercase inside-eyebrow">
+                    WELCOME TO BNB
+                  </p>
+                  <h2 className="mt-sm font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                    Beyond the Known
+                  </h2>
+                </div>
 
                 <p
                   className="known-reveal known-opening font-body text-body-lg text-on-surface-muted text-pretty"

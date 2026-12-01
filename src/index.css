@@ -240,6 +240,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   color: #84d3e8;
 }
 
+#team > .fluid-container > p.text-accent {
+  color: #84d3e8;
+}
+
 .inside-community-invitation {
   padding-top: 1rem;
   border-top: 1px solid rgba(132, 211, 232, 0.22);
@@ -625,9 +629,12 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   padding-block: clamp(6rem, 10vw, 9rem) 0;
 }
 
-.mission-container,
+.mission-container {
+  padding-block: clamp(5rem, 9vw, 8rem) 0;
+}
+
 .objectives-container {
-  padding-block: clamp(5rem, 9vw, 8rem);
+  padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(5rem, 9vw, 8rem);
 }
 
 .vmo-label {
@@ -723,6 +730,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   animation: vmo-horizon-pass 3.2s ease-out both;
 }
 
+.mission-horizon {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
 @keyframes vmo-horizon-pass {
   12% {
     opacity: 0.8;
@@ -733,7 +744,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   }
 
   to {
-    left: 100%;
+    left: 87%;
     opacity: 0;
   }
 }
@@ -805,6 +816,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   height: 1px;
   background: linear-gradient(90deg, rgba(174, 230, 251, 0.15), rgba(174, 230, 251, 0.55));
   opacity: var(--vmo-branch-opacity, 0.12);
+  filter: drop-shadow(0 0 var(--vmo-branch-glow, 0px) rgba(174, 230, 251, 0.55));
   content: "";
 }
 
@@ -837,6 +849,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   font-family: "Space Mono", monospace;
   font-size: 0.8rem;
   letter-spacing: 0.08em;
+  text-shadow: 0 0 var(--vmo-number-glow, 0px) rgba(174, 230, 251, 0.75);
 }
 
 .objective-row p {
@@ -857,9 +870,16 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     padding-block: 4.5rem 0;
   }
 
-  .mission-container,
+  .mission-container {
+    padding-block: 4.5rem 0;
+  }
+
   .objectives-container {
-    padding-block: 4.5rem;
+    padding-block: 2rem 4.5rem;
+  }
+
+  .mission-horizon {
+    margin-top: 2rem;
   }
 
   .objective-row {
@@ -881,6 +901,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   .objective-number,
   .objective-row p {
     opacity: 1 !important;
+  }
+
+  .objective-number {
+    transition: none;
   }
 
   .vision-horizon::after {
@@ -1187,6 +1211,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   color: rgba(255, 255, 255, 0.58);
   font-size: 0.875rem;
   letter-spacing: 0.08em;
+  text-align: left;
 }
 
 @media (max-width: 767px) {

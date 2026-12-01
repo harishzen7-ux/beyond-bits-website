@@ -26,6 +26,8 @@ interface RevealLine {
 interface ObjectiveRow {
   element: HTMLLIElement;
   top: number;
+  number: HTMLElement | null;
+  numberTop: number;
 }
 
 interface RevealCopyProps {
@@ -65,6 +67,7 @@ export const VisionMission: React.FC = () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const revealedWords = new Set<string>();
     const revealedObjectives = new WeakSet<HTMLElement>();
+    const revealedObjectiveNumbers = new WeakSet<HTMLElement>();
     const revealLines: RevealLine[] = [];
     const objectiveRows: ObjectiveRow[] = [];
     const artElements = Array.from(
@@ -78,6 +81,7 @@ export const VisionMission: React.FC = () => {
     );
     let frame = 0;
     let displayedProgress: number | null = null;
+    let lastProgressFrameTime: number | null = null;
     let active = true;
 
     const measure = () => {
@@ -108,9 +112,16 @@ export const VisionMission: React.FC = () => {
 
       objectiveRows.length = 0;
       experience.querySelectorAll<HTMLLIElement>('.objective-row').forEach((element) => {
+        const rowBounds = element.getBoundingClientRect();
+        const number = element.querySelector<HTMLElement>('.objective-number');
+        const numberBounds = number?.getBoundingClientRect();
         objectiveRows.push({
           element,
-          top: element.getBoundingClientRect().top + window.scrollY,
+          top: rowBounds.top + window.scrollY,
+          number,
+          numberTop: numberBounds
+            ? numberBounds.top + window.scrollY + numberBounds.height / 2
+            : rowBounds.top + window.scrollY,
         });
       });
     };
@@ -123,6 +134,8 @@ export const VisionMission: React.FC = () => {
         element.style.setProperty('--vmo-row-text-opacity', '1');
         element.style.setProperty('--vmo-branch-opacity', '0.35');
         element.style.setProperty('--vmo-endpoint-opacity', '0.55');
+        element.style.setProperty('--vmo-branch-glow', '2.5px');
+        element.style.setProperty('--vmo-number-glow', '6px');
       });
       artElements.forEach((element) => {
         element.style.opacity = element.dataset.vmoArt === 'vision' ? '0.38' : '0.34';
@@ -140,10 +153,17 @@ export const VisionMission: React.FC = () => {
         1,
         Math.max(0, (viewportHeight - experienceBounds.top) / (viewportHeight + experienceBounds.height)),
       );
+      const currentTime = performance.now();
       if (displayedProgress === null || reducedMotion.matches) {
         displayedProgress = targetProgress;
+        lastProgressFrameTime = currentTime;
       } else {
-        displayedProgress += (targetProgress - displayedProgress) * 0.18;
+        const elapsed = lastProgressFrameTime === null
+          ? 16
+          : Math.max(0, currentTime - lastProgressFrameTime);
+        const easing = 1 - Math.exp(-elapsed / 110);
+        displayedProgress += (targetProgress - displayedProgress) * easing;
+        lastProgressFrameTime = currentTime;
         if (Math.abs(targetProgress - displayedProgress) < 0.001) {
           displayedProgress = targetProgress;
         }
@@ -196,11 +216,17 @@ export const VisionMission: React.FC = () => {
         artProgress.set(group, groupProgress);
       });
 
-      objectiveRows.forEach(({ element, top }) => {
+      objectiveRows.forEach(({ element, top, number, numberTop }) => {
         let progress = getTipProgress(top);
         if (revealedObjectives.has(element) || top <= progressTipTop) {
           revealedObjectives.add(element);
           progress = 1;
+        }
+
+        let numberProgress = getTipProgress(numberTop);
+        if (number && (revealedObjectiveNumbers.has(number) || numberTop <= progressTipTop)) {
+          revealedObjectiveNumbers.add(number);
+          numberProgress = 1;
         }
 
         element.style.setProperty(
@@ -209,6 +235,8 @@ export const VisionMission: React.FC = () => {
         );
         element.style.setProperty('--vmo-branch-opacity', String(0.12 + progress * 0.38));
         element.style.setProperty('--vmo-endpoint-opacity', String(0.24 + progress * 0.5));
+        element.style.setProperty('--vmo-branch-glow', `${progress * 2.5}px`);
+        element.style.setProperty('--vmo-number-glow', `${numberProgress * 6}px`);
       });
 
       artElements.forEach((element) => {
