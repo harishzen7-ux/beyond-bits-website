@@ -358,6 +358,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
   const centerTimerRef = useRef<number | null>(null);
   const centerScrollFrameRef = useRef<number | null>(null);
   const autoCenteringRef = useRef(false);
+  const startWhenCenteredRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
   const touchGestureStartedNewRef = useRef(false);
   const lastScrollInputAtRef = useRef(Number.NEGATIVE_INFINITY);
@@ -469,6 +470,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const startSequence = () => {
       if (!centerReachedRef.current
         || (phaseRef.current !== 'centered' && phaseRef.current !== 'centering')) return;
+      startWhenCenteredRef.current = false;
       centerReadyRef.current = false;
       centerReachedRef.current = false;
       if (centerTimerRef.current !== null) {
@@ -510,6 +512,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           autoCenteringRef.current = false;
           centerScrollFrameRef.current = null;
           updateTravel();
+          if (startWhenCenteredRef.current) startSequence();
           return;
         }
         centerScrollFrameRef.current = window.requestAnimationFrame(waitForCenter);
@@ -598,6 +601,15 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const target = event.target;
       if (!(target instanceof Element)) return;
       const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (anchor?.hasAttribute('data-particle-discover')) {
+        if (!draw) return;
+        event.preventDefault();
+        if (isPlaying()) return;
+        startWhenCenteredRef.current = true;
+        if (centerReachedRef.current) startSequence();
+        else beginCentering();
+        return;
+      }
       if (anchor && (isPlaying() || anchor.hash !== '#home')) event.preventDefault();
     };
 

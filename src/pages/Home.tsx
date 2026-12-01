@@ -121,10 +121,20 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
           <div className="mt-[200px] flex flex-col">
             <div className="flex flex-wrap items-center gap-sm">
               <a
-                href="#inside-bnb"
-                className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary hover:bg-interactive hover:text-on-primary active:bg-interactive active:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
+                href="#learning-path"
+                data-particle-discover
+                className="discover-button"
               >
-                <span className="font-label text-label-lg">Explore the Club <span aria-hidden="true">→</span></span>
+                <span className="discover-button__label font-label text-label-lg">Discover BNB</span>
+                <span className="discover-button__icon" aria-hidden="true">
+                  <svg height="24" width="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path
+                      d="M16.172 11l-5.364-5.364 1.414-1.414L20 12l-7.778 7.778-1.414-1.414L16.172 13H4v-2z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </span>
               </a>
             </div>
 
