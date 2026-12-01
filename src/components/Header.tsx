@@ -1,12 +1,11 @@
 import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
 
 export const Header: React.FC = () => {
   const navItems = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Vision & Mission', path: '/vision-mission' },
-    { name: 'Team', path: '/team' },
+    { name: 'Home', path: '#home' },
+    { name: 'About', path: '#about' },
+    { name: 'Vision & Mission', path: '#vision-mission' },
+    { name: 'Team', path: '#team' },
   ];
 
   return (
@@ -20,40 +19,28 @@ export const Header: React.FC = () => {
       </a>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-sm flex flex-col md:flex-row md:items-center md:justify-between gap-md">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-md min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent rounded-sm"
+      <header className="sticky top-0 z-40 bg-background">
+        <div className="fluid-container py-sm flex flex-wrap items-center justify-between gap-md">
+          <a
+            href="#home"
+            className="inline-flex items-center min-h-[44px] text-xl font-extrabold tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label="Beyond Bits home"
           >
-            <img
-              src="/logo.jpeg"
-              alt="Beyond Bits (BNB) — Shape What's Next logo"
-              className="h-[48px] md:h-[56px] lg:h-[72px] w-auto object-contain shrink-0"
-            />
-            <span className="font-label text-body-sm text-on-surface-muted border-l border-outline-subtle pl-md">
-              Rajalakshmi Engineering College
-            </span>
-          </Link>
+            <img src="/bnb-logo.png" alt="Beyond Bits" className="h-10 w-auto object-contain" />
+          </a>
 
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center gap-xs md:gap-sm">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-center gap-xs md:gap-sm">
             {navItems.map((item) => (
-              <NavLink
+              <a
                 key={item.path}
-                to={item.path}
-                end={item.path === '/'}
-                className={({ isActive }) =>
-                  `inline-flex items-center min-h-[44px] px-md text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    isActive
-                      ? 'border-b-2 border-accent'
-                      : 'hover:text-accent border-b-2 border-transparent transition-colors duration-state-change ease-state-change'
-                  }`
-                }
+                href={item.path}
+                className="nav-link inline-flex items-center min-h-[44px] px-sm text-on-surface-muted hover:text-on-surface active:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
               >
-                <span className="font-label text-label-lg">{item.name}</span>
-              </NavLink>
+                <span className="font-label text-body-sm">{item.name}</span>
+              </a>
             ))}
           </nav>
+
         </div>
       </header>
     </>

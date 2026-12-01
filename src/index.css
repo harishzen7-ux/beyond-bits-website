@@ -2,6 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* BNB color tokens */
+  --bnb-page-bg: #000000;
+  --bnb-card-bg: #010012;
+  --bnb-heading-primary: #C5DDFE;
+  --bnb-body-text: #BFDEFF;
+  --bnb-card-title: #3283A7;
+  --bnb-button-primary: #AEE6FB;
+  --bnb-button-primary-text: #000000;
+  --bnb-accent: #84D3E8;
+  --bnb-divider: #02113C;
+  --bnb-badge-bg: #013F69;
+  --bnb-badge-text: #C5DDFE;
+  --bnb-button-outline-border: #3283A7;
+  --bnb-button-outline-text: #C5DDFE;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.hero-display {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(4rem, 10vw, 9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.hero-display > span + span {
+  margin-top: 0.1em;
+}
+
+.hero-meta {
+  color: var(--bnb-body-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+}
+
+.hero-meta-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--bnb-accent);
+  vertical-align: 0.05rem;
+}
+
+body:has(#home:target) .nav-link[href="#home"],
+body:has(#about:target) .nav-link[href="#about"],
+body:has(#vision-mission:target) .nav-link[href="#vision-mission"],
+body:has(#team:target) .nav-link[href="#team"],
+body:not(:has(:target)) .nav-link[href="#home"] {
+  color: var(--bnb-accent);
+}
+
+.fluid-container {
+  width: 100%;
+  max-width: none;
+  margin-inline: auto;
+  padding-inline: clamp(1.5rem, 4vw, 4.5rem);
+}
+
+@media (max-width: 640px) {
+  .hero-display {
+    font-size: clamp(3rem, 13vw, 5rem);
+  }
+
+  .hero-meta {
+    letter-spacing: 0.08em;
+  }
+
+  .fluid-container {
+    padding-inline: 1.25rem;
+  }
+}
+
 .material-symbols-outlined {
   display: inline-block;
   width: 1em;

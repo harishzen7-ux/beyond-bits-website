@@ -1,16 +1,17 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { ScrollToTop } from './ScrollToTop';
 
-export const Layout: React.FC = () => {
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+export const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <div className="min-h-screen flex flex-col bg-background text-on-surface">
-      <ScrollToTop />
       <Header />
       <main id="main-content" className="flex-1">
-        <Outlet />
+        {children}
       </main>
       <Footer />
     </div>

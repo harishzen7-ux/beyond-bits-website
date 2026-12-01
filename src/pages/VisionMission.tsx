@@ -1,31 +1,28 @@
 import React from 'react';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export const VisionMission: React.FC = () => {
-  usePageTitle('Vision & Mission | Beyond Bits (BNB) — REC');
-
   return (
     <>
       {/* 1. Page Intro */}
-      <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
+      <section id="vision-mission" className="scroll-mt-32 bg-background border-b border-outline-subtle">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
           <p className="font-label text-label-sm uppercase text-accent">
             OUR DIRECTION
           </p>
-          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Vision &amp; Mission
-          </h1>
+          </h2>
         </div>
       </section>
 
       {/* 2. Vision */}
       <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl">
-          <article className="rounded bg-secondary text-on-secondary p-[20px] lg:p-xl flex flex-col gap-md">
-            <p className="font-label text-label-sm uppercase text-on-secondary">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl">
+          <article className="rounded bg-surface text-on-surface p-[20px] lg:p-xl flex flex-col gap-md">
+            <p className="font-label text-label-sm uppercase text-on-surface-muted">
               VISION
             </p>
-            <p className="font-body text-title-lg font-semibold text-on-secondary text-pretty">
+            <p className="font-body text-title-lg font-semibold text-on-surface text-pretty">
               To build an active, inclusive and innovation-driven student community that develops Quantum Computing competence, creative problem-solving, teamwork and readiness for future academic and career opportunities.
             </p>
           </article>
@@ -34,7 +31,7 @@ export const VisionMission: React.FC = () => {
 
       {/* 3. Mission */}
       <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Mission
           </h2>
@@ -85,7 +82,7 @@ export const VisionMission: React.FC = () => {
 
       {/* 4. Objectives */}
       <section className="bg-background">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Objectives
           </h2>

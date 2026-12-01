@@ -1,5 +1,4 @@
 import React from 'react';
-import { usePageTitle } from '../hooks/usePageTitle';
 import teamData from '../data/team.json';
 
 interface FacultyMember {
@@ -21,8 +20,6 @@ interface StudentMember {
 }
 
 export const Team: React.FC = () => {
-  usePageTitle('Team | Beyond Bits (BNB) — REC');
-
   const { faculty, students } = teamData as {
     faculty: FacultyMember[];
     students: StudentMember[];
@@ -33,7 +30,7 @@ export const Team: React.FC = () => {
       className={className}
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#2391FE"
+      stroke="var(--bnb-body-text)"
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -47,20 +44,20 @@ export const Team: React.FC = () => {
   return (
     <>
       {/* 1. Page Intro */}
-      <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
+      <section id="team" className="scroll-mt-32 bg-background border-b border-outline-subtle">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
           <p className="font-label text-label-sm uppercase text-accent">
             THE PEOPLE BEHIND BNB
           </p>
-          <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Our Team
-          </h1>
+          </h2>
         </div>
       </section>
 
       {/* 2. Faculty Coordinators */}
       <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Faculty Coordinators
           </h2>
@@ -81,7 +78,7 @@ export const Team: React.FC = () => {
                   <div
                     role="img"
                     aria-label={`Photo placeholder for ${member.name}`}
-                    className="w-[120px] h-[120px] shrink-0 rounded-md flex items-center justify-center border border-outline-subtle bg-[#0A1220]"
+                    className="w-[120px] h-[120px] shrink-0 rounded-md flex items-center justify-center border border-outline-subtle bg-surface"
                   >
                     <UserPlaceholderIcon />
                   </div>
@@ -105,7 +102,7 @@ export const Team: React.FC = () => {
 
       {/* 3. Student Team */}
       <section className="bg-background">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Student Team
           </h2>
@@ -126,7 +123,7 @@ export const Team: React.FC = () => {
                   <div
                     role="img"
                     aria-label={`Photo placeholder for ${student.name}`}
-                    className="w-full aspect-square rounded flex items-center justify-center border border-outline-subtle bg-[#0A1220]"
+                    className="w-full aspect-square rounded flex items-center justify-center border border-outline-subtle bg-surface"
                   >
                     <UserPlaceholderIcon />
                   </div>

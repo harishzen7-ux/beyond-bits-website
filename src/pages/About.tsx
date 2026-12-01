@@ -1,21 +1,18 @@
 import React from 'react';
-import { usePageTitle } from '../hooks/usePageTitle';
 
 export const About: React.FC = () => {
-  usePageTitle('About Us | Beyond Bits (BNB) — REC');
-
   return (
     <>
       {/* 1. Page Header / Intro Section */}
-      <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+      <section id="about" className="scroll-mt-32 bg-background border-b border-outline-subtle">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <div className="flex flex-col gap-sm">
             <p className="font-label text-label-sm uppercase text-accent">
               ABOUT BEYOND BITS
             </p>
-            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
               About Us
-            </h1>
+            </h2>
           </div>
 
           <article className="p-md md:p-[20px] rounded bg-surface border border-outline">
@@ -28,7 +25,7 @@ export const About: React.FC = () => {
 
       {/* 2. Core Focus Section */}
       <section className="bg-background border-b border-outline-subtle">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-md text-on-surface text-balance">
             What We Focus On
           </h2>
@@ -75,7 +72,7 @@ export const About: React.FC = () => {
 
       {/* 3. Interdisciplinary Approach Section */}
       <section className="bg-background">
-        <div className="max-w-[1200px] mx-auto px-lg py-lg md:py-xl lg:py-2xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-center">
+        <div className="fluid-container py-lg md:py-xl lg:py-2xl grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-center">
           {/* Left Column */}
           <div className="lg:col-span-7 flex flex-col gap-md">
             <h2 className="font-headline text-headline-md text-on-surface text-balance">
