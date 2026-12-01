@@ -20,10 +20,10 @@ export const Footer: React.FC = () => {
               <span className="font-label text-body-sm">Home</span>
             </a>
             <a
-              href="#about"
+              href="#inside-bnb"
               className="inline-flex items-center min-h-[44px] px-md text-on-surface-muted hover:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
             >
-              <span className="font-label text-body-sm">About</span>
+              <span className="font-label text-body-sm">Inside BNB</span>
             </a>
             <a
               href="#vision-mission"

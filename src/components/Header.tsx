@@ -3,7 +3,7 @@ import React from 'react';
 export const Header: React.FC = () => {
   const navItems = [
     { name: 'Home', path: '#home' },
-    { name: 'About', path: '#about' },
+    { name: 'Inside BNB', path: '#inside-bnb' },
     { name: 'Vision & Mission', path: '#vision-mission' },
     { name: 'Team', path: '#team' },
   ];

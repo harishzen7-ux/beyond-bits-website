@@ -7,7 +7,7 @@ export const Home: React.FC = () => {
       <section id="home" className="scroll-mt-32 min-h-screen bg-background border-b border-outline-subtle">
         <div className="fluid-container pt-lg md:pt-xl pb-lg md:pb-2xl">
           <div className="hero-meta mb-2xl flex flex-wrap items-center justify-between gap-sm border-b border-outline-subtle pb-md">
-            <span><span className="hero-meta-dot" aria-hidden="true"></span> STUDENT-LED QUANTUM COMPUTING CLUB</span>
+            <span>STUDENT-LED QUANTUM COMPUTING CLUB</span>
             <span>RAJALAKSHMI ENGINEERING COLLEGE</span>
             <span>CHENNAI, INDIA</span>
           </div>
@@ -20,8 +20,8 @@ export const Home: React.FC = () => {
           <div className="mt-[200px] flex flex-col">
             <div className="flex flex-wrap items-center gap-sm">
               <a
-                href="#about"
-                className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary hover:bg-interactive active:bg-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
+                href="#inside-bnb"
+                className="inline-flex items-center justify-center min-h-[44px] px-lg py-sm rounded-full bg-primary text-on-primary hover:bg-interactive hover:text-on-primary active:bg-interactive active:text-on-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
               >
                 <span className="font-label text-label-lg">Explore the Club <span aria-hidden="true">→</span></span>
               </a>
@@ -116,18 +116,18 @@ export const Home: React.FC = () => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 items-stretch gap-md">
-            {/* Card 1: About Us */}
+            {/* Card 1: Inside BNB */}
             <a
-              href="#about"
+              href="#inside-bnb"
               className="group flex flex-col justify-start gap-sm min-h-[44px] h-full p-md md:p-[20px] rounded bg-surface border border-outline hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
             >
               <header className="flex items-center justify-between gap-md">
-                <h3 className="font-headline text-title-lg text-accent">About Us</h3>
+                <h3 className="font-headline text-title-lg text-accent">Inside BNB</h3>
                 <span className="material-symbols-outlined text-title-lg text-accent" aria-hidden="true">arrow_forward</span>
               </header>
               <div>
                 <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  We founded BNB to give students a place to learn quantum computing together, get guidance as they explore it, and work on projects that put theory into practice.
+                  Discover why Beyond Bits began, what we explore, and how you can find your place in the community.
                 </p>
               </div>
             </a>
