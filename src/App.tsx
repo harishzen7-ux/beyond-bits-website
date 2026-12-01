@@ -5,19 +5,23 @@ import { About } from './pages/About';
 import { VisionMission } from './pages/VisionMission';
 import { Team } from './pages/Team';
 import { usePageTitle } from './hooks/usePageTitle';
+import { StartupLoader } from './components/StartupLoader';
 
 export const App: React.FC = () => {
   const [introDocked, setIntroDocked] = useState(false);
   usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
 
   return (
-    <Layout introDocked={introDocked}>
-      <Home onIntroDocked={() => setIntroDocked(true)}>
-        <About />
-        <VisionMission />
-        <Team />
-      </Home>
-    </Layout>
+    <>
+      <StartupLoader />
+      <Layout introDocked={introDocked}>
+        <Home onIntroDocked={() => setIntroDocked(true)}>
+          <About />
+          <VisionMission />
+          <Team />
+        </Home>
+      </Layout>
+    </>
   );
 };
 

@@ -24,6 +24,158 @@ html {
   scroll-behavior: smooth;
 }
 
+.startup-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #000000;
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.startup-loader.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.startup-loader__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.startup-loader__stage {
+  position: relative;
+  display: grid;
+  width: 12rem;
+  height: 12rem;
+  place-items: center;
+}
+
+.startup-loader__atom {
+  --float: 5%;
+  --radius: 2rem;
+
+  position: relative;
+  width: var(--radius);
+  height: var(--radius);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #FFFFFF 0, #AEE6FB 24%, #3283A7 100%);
+  box-shadow: 0 0 1.25rem rgba(132, 211, 232, 0.55);
+  animation: startup-loader-float 2s linear infinite;
+}
+
+.startup-loader__atom::after {
+  --light-x: 30%;
+  --light-y: 25%;
+  --light-radius: 3%;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at var(--light-x) var(--light-y), rgba(255, 255, 255, 1), transparent var(--light-radius)),
+    radial-gradient(circle at var(--light-x) var(--light-y), rgba(255, 255, 255, 0.8), transparent calc(2 * var(--light-radius))),
+    radial-gradient(circle at var(--light-x) var(--light-y), rgba(255, 255, 255, 0.6), transparent calc(3 * var(--light-radius))),
+    radial-gradient(circle at var(--light-x) var(--light-y), rgba(255, 255, 255, 0.4), transparent calc(4 * var(--light-radius))),
+    radial-gradient(circle at var(--light-x) var(--light-y), rgba(255, 255, 255, 0.2), transparent calc(5 * var(--light-radius)));
+  content: "";
+}
+
+.startup-loader__orbits {
+  --color-line: #AEE6FB;
+  --color-glow: #84D3E8;
+  --electron-count: 3;
+  --radius: 500%;
+
+  position: absolute;
+  top: calc(50% - var(--radius) / 2);
+  left: calc(50% - var(--radius) / 2);
+  width: var(--radius);
+  height: var(--radius);
+  border-radius: var(--radius);
+  filter: drop-shadow(0 0 0.3rem var(--color-glow));
+}
+
+.startup-loader__electron {
+  --clip-radius: 20%;
+  --radius: 100%;
+  --ratio: 4;
+
+  position: absolute;
+  top: calc(50% - var(--radius) / (var(--ratio) * 2));
+  left: calc(50% - var(--radius) / 2);
+  z-index: 1;
+  width: var(--radius);
+  height: calc(var(--radius) / var(--ratio));
+  border-radius: var(--radius);
+  transform: rotateZ(calc(var(--index) * 180deg / var(--electron-count)));
+  animation: startup-loader-orbit 0.5s linear infinite;
+  animation-delay: calc((var(--index) + 1) * 0.5s / var(--electron-count));
+}
+
+.startup-loader__electron::before,
+.startup-loader__electron::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: inset 0 var(--offset-direction) 0 0.02rem var(--color-line);
+  content: "";
+}
+
+.startup-loader__electron::before {
+  --offset-direction: 0.1rem;
+}
+
+.startup-loader__electron::after {
+  --offset-direction: -0.1rem;
+}
+
+.startup-loader__electron:nth-child(1) {
+  --index: 0;
+}
+
+.startup-loader__electron:nth-child(2) {
+  --index: 1;
+}
+
+.startup-loader__electron:nth-child(3) {
+  --index: 2;
+}
+
+.startup-loader__label {
+  margin: 0;
+  color: #AEE6FB;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@keyframes startup-loader-float {
+  0% { transform: translateY(calc(-1 * var(--float))); }
+  25% { transform: translateY(calc(-2 * var(--float))); }
+  50% { transform: translateY(calc(-1 * var(--float))); }
+  75% { transform: translateY(0); }
+  100% { transform: translateY(calc(-1 * var(--float))); }
+}
+
+@keyframes startup-loader-orbit {
+  0% { clip-path: ellipse(calc(2 * var(--clip-radius)) var(--clip-radius) at 50% 0); }
+  25% { clip-path: ellipse(calc(2 * var(--clip-radius)) var(--clip-radius) at 0 50%); }
+  50% { clip-path: ellipse(calc(2 * var(--clip-radius)) var(--clip-radius) at 50% 100%); }
+  75% { clip-path: ellipse(calc(2 * var(--clip-radius)) var(--clip-radius) at 100% 50%); }
+  100% { clip-path: ellipse(calc(2 * var(--clip-radius)) var(--clip-radius) at 50% 0); }
+}
+
 #main-content section {
   background-image: var(--bnb-section-glow);
 }
@@ -69,6 +221,13 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .startup-loader,
+  .startup-loader__atom,
+  .startup-loader__electron {
+    animation: none;
+    transition: none;
   }
 }
 
