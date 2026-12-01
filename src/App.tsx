@@ -15,7 +15,10 @@ export const App: React.FC = () => {
     <>
       <StartupLoader />
       <Layout introDocked={introDocked}>
-        <Home onIntroDocked={() => setIntroDocked(true)}>
+        <Home
+          introDocked={introDocked}
+          onIntroDocked={() => setIntroDocked(true)}
+        >
           <About />
           <VisionMission />
           <Team />

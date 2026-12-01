@@ -3,11 +3,47 @@ import { ParticleSequence } from '../components/ParticleSequence';
 import Particles from '../components/Particles';
 
 interface HomeProps {
+  introDocked: boolean;
   onIntroDocked: () => void;
   children: React.ReactNode;
 }
 
-export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
+interface AmbientParticlesProps {
+  intro?: boolean;
+}
+
+const AmbientParticles: React.FC<AmbientParticlesProps> = ({ intro = true }) => (
+  <Particles
+    particleColors={['#4143ff', '#7da5ff', '#000389']}
+    particleCount={100}
+    particleSpread={7}
+    speed={0.10}
+    particleBaseSize={75}
+    glow={1.00}
+    twinkle={0.75}
+    moveParticlesOnHover
+    hoverEffect="parallax"
+    sizeRandomness={1}
+    shape="circle"
+    depthOfField={0}
+    connections={false}
+    connectionDistance={110}
+    particleHoverFactor={1}
+    hoverRadius={140}
+    drift="none"
+    driftSpeed={1}
+    alphaParticles={false}
+    disableRotation={false}
+    cameraDistance={20}
+    variation={0}
+    opacity={1}
+    clickBurst
+    intro={intro}
+    lightMode={false}
+  />
+);
+
+export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children }) => {
   const readingSectionRef = useRef<HTMLElement>(null);
   const questionParagraphRef = useRef<HTMLParagraphElement>(null);
   const questionRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -106,6 +142,11 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
   return (
     <>
       <ParticleSequence onDocked={onIntroDocked}>
+        {introDocked && (
+          <div className="particle-hero-background" aria-hidden="true">
+            <AmbientParticles intro={false} />
+          </div>
+        )}
         <div className="fluid-container particle-hero-inner pt-lg md:pt-xl pb-lg md:pb-2xl">
           <div className="hero-meta mb-2xl flex flex-wrap items-center justify-between gap-sm border-b border-outline-subtle pb-md">
             <span>STUDENT-LED QUANTUM COMPUTING CLUB</span>
@@ -148,34 +189,7 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
 
       <div className="homepage-particle-region">
         <div className="homepage-particle-layer" aria-hidden="true">
-          <Particles
-            particleColors={['#4143ff', '#7da5ff', '#000389']}
-            particleCount={100}
-            particleSpread={7}
-            speed={0.10}
-            particleBaseSize={75}
-            glow={1.00}
-            twinkle={0.75}
-            moveParticlesOnHover
-            hoverEffect="parallax"
-            sizeRandomness={1}
-            shape="circle"
-            depthOfField={0}
-            connections={false}
-            connectionDistance={110}
-            particleHoverFactor={1}
-            hoverRadius={140}
-            drift="none"
-            driftSpeed={1}
-            alphaParticles={false}
-            disableRotation={false}
-            cameraDistance={20}
-            variation={0}
-            opacity={1}
-            clickBurst
-            intro
-            lightMode={false}
-          />
+          <AmbientParticles />
         </div>
 
         <section
