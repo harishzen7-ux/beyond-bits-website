@@ -576,6 +576,44 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   background: #000000;
 }
 
+.homepage-particle-region {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bnb-page-bg);
+}
+
+.homepage-particle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+.homepage-particle-layer .particles-container {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.homepage-particle-layer .particles-container,
+.homepage-particle-layer .particles-canvas {
+  pointer-events: none;
+}
+
+.homepage-particle-region > section {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+}
+
+#main-content .homepage-particle-region > section.team-faculty-section,
+#main-content .homepage-particle-region > section.team-student-section {
+  background-image: none;
+}
+
 .particle-stage {
   position: sticky;
   top: 0;

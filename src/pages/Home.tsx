@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ParticleSequence } from '../components/ParticleSequence';
+import Particles from '../components/Particles';
 
 interface HomeProps {
   onIntroDocked: () => void;
+  children: React.ReactNode;
 }
 
-export const Home: React.FC<HomeProps> = ({ onIntroDocked }) => {
+export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
   const readingSectionRef = useRef<HTMLElement>(null);
   const questionParagraphRef = useRef<HTMLParagraphElement>(null);
   const questionRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -134,95 +136,129 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked }) => {
         </div>
       </ParticleSequence>
 
-      <section
-        id="learning-path"
-        ref={readingSectionRef}
-        className="known-section bg-background border-b border-outline-subtle"
-      >
-        <div className="fluid-container py-2xl md:py-4xl">
-          <div className="known-reading-layout">
-            <div className="known-progress-track hidden lg:block" aria-hidden="true">
-              <span
-                className="known-progress-fill"
-                style={{ transform: `scaleY(${readingProgress})` }}
-              />
-            </div>
+      <div className="homepage-particle-region">
+        <div className="homepage-particle-layer" aria-hidden="true">
+          <Particles
+            particleColors={['#4143ff', '#7da5ff', '#000389']}
+            particleCount={90}
+            particleSpread={10}
+            speed={0.05}
+            particleBaseSize={100}
+            glow={0.5}
+            twinkle={0.3}
+            moveParticlesOnHover
+            hoverEffect="parallax"
+            sizeRandomness={1}
+            shape="circle"
+            depthOfField={0}
+            connections={false}
+            connectionDistance={110}
+            particleHoverFactor={1}
+            hoverRadius={140}
+            drift="none"
+            driftSpeed={1}
+            alphaParticles={false}
+            disableRotation={false}
+            cameraDistance={20}
+            variation={0}
+            opacity={1}
+            clickBurst
+            intro
+            lightMode={false}
+          />
+        </div>
 
-            <div className="known-copy">
-              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-                Beyond the Known
-              </h2>
-
-              <p
-                className="known-reveal known-opening font-body text-body-lg text-on-surface-muted text-pretty"
-                data-reading-reveal
-              >
-                Every technology we use today began with someone questioning what already existed.
-              </p>
-
-              <p
-                ref={questionParagraphRef}
-                className="known-reveal known-questions font-headline text-on-surface text-pretty"
-                data-reading-reveal
-              >
+        <section
+          id="learning-path"
+          ref={readingSectionRef}
+          className="known-section bg-background border-b border-outline-subtle"
+        >
+          <div className="fluid-container py-2xl md:py-4xl">
+            <div className="known-reading-layout">
+              <div className="known-progress-track hidden lg:block" aria-hidden="true">
                 <span
-                  ref={(element) => {
-                    questionRefs.current[0] = element;
-                  }}
-                  className={`known-question${focusedQuestion === 0 ? ' is-focused' : ''}`}
+                  className="known-progress-fill"
+                  style={{ transform: `scaleY(${readingProgress})` }}
+                />
+              </div>
+
+              <div className="known-copy">
+                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+                  Beyond the Known
+                </h2>
+
+                <p
+                  className="known-reveal known-opening font-body text-body-lg text-on-surface-muted text-pretty"
+                  data-reading-reveal
                 >
-                  What if computing could work very differently?
-                </span>
-                {' '}
-                <span
-                  ref={(element) => {
-                    questionRefs.current[1] = element;
-                  }}
-                  className={`known-question${focusedQuestion === 1 ? ' is-focused' : ''}`}
-                >
-                  What if the limits we know today were only the beginning of something bigger?
-                </span>
-              </p>
-
-              <p
-                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
-                data-reading-reveal
-              >
-                Beyond Bits (BNB), the Quantum Computing and Technology Club of Rajalakshmi Engineering College, is a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
-              </p>
-
-              <p
-                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
-                data-reading-reveal
-              >
-                From classical computing and programming to quantum concepts and emerging technologies, BNB brings learning, experimentation and research together under one roof.
-              </p>
-
-              <p
-                className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
-                data-reading-reveal
-              >
-                Here, ideas are discussed, concepts are challenged, experiments don&apos;t always go as planned and every attempt becomes a chance to learn something new.
-              </p>
-
-              <p
-                className="known-reveal known-breakthrough font-body text-body-lg text-on-surface text-pretty"
-                data-reading-reveal
-              >
-                Because the next breakthrough doesn&apos;t necessarily come from knowing more. Sometimes, it comes from thinking differently.
-              </p>
-
-              <div className="known-reveal known-signoff" data-reading-reveal>
-                <p className="font-headline text-title-lg text-on-surface">
-                  This is BNB, the Quantum computing club of REC!
+                  Every technology we use today began with someone questioning what already existed.
                 </p>
-                <span className="known-signoff-line" aria-hidden="true" />
+
+                <p
+                  ref={questionParagraphRef}
+                  className="known-reveal known-questions font-headline text-on-surface text-pretty"
+                  data-reading-reveal
+                >
+                  <span
+                    ref={(element) => {
+                      questionRefs.current[0] = element;
+                    }}
+                    className={`known-question${focusedQuestion === 0 ? ' is-focused' : ''}`}
+                  >
+                    What if computing could work very differently?
+                  </span>
+                  {' '}
+                  <span
+                    ref={(element) => {
+                      questionRefs.current[1] = element;
+                    }}
+                    className={`known-question${focusedQuestion === 1 ? ' is-focused' : ''}`}
+                  >
+                    What if the limits we know today were only the beginning of something bigger?
+                  </span>
+                </p>
+
+                <p
+                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                  data-reading-reveal
+                >
+                  Beyond Bits (BNB), the Quantum Computing and Technology Club of Rajalakshmi Engineering College, is a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
+                </p>
+
+                <p
+                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                  data-reading-reveal
+                >
+                  From classical computing and programming to quantum concepts and emerging technologies, BNB brings learning, experimentation and research together under one roof.
+                </p>
+
+                <p
+                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                  data-reading-reveal
+                >
+                  Here, ideas are discussed, concepts are challenged, experiments don&apos;t always go as planned and every attempt becomes a chance to learn something new.
+                </p>
+
+                <p
+                  className="known-reveal known-breakthrough font-body text-body-lg text-on-surface text-pretty"
+                  data-reading-reveal
+                >
+                  Because the next breakthrough doesn&apos;t necessarily come from knowing more. Sometimes, it comes from thinking differently.
+                </p>
+
+                <div className="known-reveal known-signoff" data-reading-reveal>
+                  <p className="font-headline text-title-lg text-on-surface">
+                    This is BNB, the Quantum computing club of REC!
+                  </p>
+                  <span className="known-signoff-line" aria-hidden="true" />
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
+        {children}
+      </div>
     </>
   );
 };

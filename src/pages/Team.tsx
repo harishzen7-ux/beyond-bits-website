@@ -56,7 +56,7 @@ export const Team: React.FC = () => {
       </section>
 
       {/* 2. Faculty Coordinators */}
-      <section className="bg-background border-b border-outline-subtle">
+      <section className="team-faculty-section bg-background border-b border-outline-subtle">
         <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Faculty Coordinators
@@ -101,7 +101,7 @@ export const Team: React.FC = () => {
       </section>
 
       {/* 3. Student Team */}
-      <section className="bg-background">
+      <section className="team-student-section bg-background">
         <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Student Team

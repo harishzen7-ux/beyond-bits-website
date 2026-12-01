@@ -12,10 +12,11 @@ export const App: React.FC = () => {
 
   return (
     <Layout introDocked={introDocked}>
-      <Home onIntroDocked={() => setIntroDocked(true)} />
-      <About />
-      <VisionMission />
-      <Team />
+      <Home onIntroDocked={() => setIntroDocked(true)}>
+        <About />
+        <VisionMission />
+        <Team />
+      </Home>
     </Layout>
   );
 };
