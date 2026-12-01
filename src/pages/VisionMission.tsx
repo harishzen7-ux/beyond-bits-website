@@ -26,7 +26,6 @@ interface RevealLine {
 interface ObjectiveRow {
   element: HTMLLIElement;
   top: number;
-  number: HTMLElement | null;
   numberTop: number;
 }
 
@@ -65,9 +64,6 @@ export const VisionMission: React.FC = () => {
     if (!experience) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const revealedWords = new Set<string>();
-    const revealedObjectives = new WeakSet<HTMLElement>();
-    const revealedObjectiveNumbers = new WeakSet<HTMLElement>();
     const revealLines: RevealLine[] = [];
     const objectiveRows: ObjectiveRow[] = [];
     const artElements = Array.from(
@@ -101,15 +97,6 @@ export const VisionMission: React.FC = () => {
         revealLines.push({ group, top: documentTop, words: [word] });
       });
 
-      revealLines.forEach((line) => {
-        if (line.words.some((word) => revealedWords.has(word.dataset.vmoWordKey || ''))) {
-          line.words.forEach((word) => {
-            const key = word.dataset.vmoWordKey;
-            if (key) revealedWords.add(key);
-          });
-        }
-      });
-
       objectiveRows.length = 0;
       experience.querySelectorAll<HTMLLIElement>('.objective-row').forEach((element) => {
         const rowBounds = element.getBoundingClientRect();
@@ -118,7 +105,6 @@ export const VisionMission: React.FC = () => {
         objectiveRows.push({
           element,
           top: rowBounds.top + window.scrollY,
-          number,
           numberTop: numberBounds
             ? numberBounds.top + window.scrollY + numberBounds.height / 2
             : rowBounds.top + window.scrollY,
@@ -194,18 +180,7 @@ export const VisionMission: React.FC = () => {
 
       revealLines.forEach((line) => {
         const group = line.group === 'vision' ? 'vision' : 'mission';
-        const isRevealed = line.words.some((word) => (
-          revealedWords.has(word.dataset.vmoWordKey || '')
-        ));
-        let progress = getTipProgress(line.top);
-
-        if (isRevealed || line.top <= progressTipTop) {
-          line.words.forEach((word) => {
-            const key = word.dataset.vmoWordKey;
-            if (key) revealedWords.add(key);
-          });
-          progress = 1;
-        }
+        const progress = getTipProgress(line.top);
 
         const opacity = 0.5 + progress * 0.5;
         line.words.forEach((word) => {
@@ -216,18 +191,9 @@ export const VisionMission: React.FC = () => {
         artProgress.set(group, groupProgress);
       });
 
-      objectiveRows.forEach(({ element, top, number, numberTop }) => {
-        let progress = getTipProgress(top);
-        if (revealedObjectives.has(element) || top <= progressTipTop) {
-          revealedObjectives.add(element);
-          progress = 1;
-        }
-
-        let numberProgress = getTipProgress(numberTop);
-        if (number && (revealedObjectiveNumbers.has(number) || numberTop <= progressTipTop)) {
-          revealedObjectiveNumbers.add(number);
-          numberProgress = 1;
-        }
+      objectiveRows.forEach(({ element, top, numberTop }) => {
+        const progress = getTipProgress(top);
+        const numberProgress = getTipProgress(numberTop);
 
         element.style.setProperty(
           '--vmo-row-text-opacity',
