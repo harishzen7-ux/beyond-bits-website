@@ -150,11 +150,11 @@ export const Home: React.FC<HomeProps> = ({ onIntroDocked, children }) => {
         <div className="homepage-particle-layer" aria-hidden="true">
           <Particles
             particleColors={['#4143ff', '#7da5ff', '#000389']}
-            particleCount={90}
-            particleSpread={10}
+            particleCount={100}
+            particleSpread={15}
             speed={0.05}
             particleBaseSize={100}
-            glow={0.5}
+            glow={0.75}
             twinkle={0.3}
             moveParticlesOnHover
             hoverEffect="parallax"

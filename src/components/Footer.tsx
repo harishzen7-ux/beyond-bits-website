@@ -78,7 +78,7 @@ export const Footer: React.FC = () => (
       <div className="bnb-footer__columns">
         <section className="bnb-footer__brand" aria-label="Beyond Bits">
           <a className="bnb-footer__wordmark" href="#home" aria-label="Beyond Bits home">
-            BNB.
+            BNB
           </a>
           <p className="bnb-footer__tagline">SHAPE WHAT’S NEXT</p>
           <div className="bnb-footer__location">
