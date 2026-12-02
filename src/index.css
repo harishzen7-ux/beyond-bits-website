@@ -95,6 +95,7 @@ html {
   position: relative;
   display: inline-flex;
   height: 3.2em;
+  min-height: 44px;
   align-items: center;
   overflow: hidden;
   padding: 0.35em 3.3em 0.35em 1.2em;
@@ -102,15 +103,18 @@ html {
   border-radius: 0.9em;
   background-color: rgba(0, 0, 0, 0.72);
   color: #FFFFFF;
+  cursor: pointer;
   font-family: inherit;
   letter-spacing: 0.05em;
+  touch-action: manipulation;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     background-color 220ms ease,
-    box-shadow 220ms ease;
+    box-shadow 220ms ease,
+    transform 140ms ease;
 }
 
-.discover-button:hover,
 .discover-button:focus-visible {
   background-color: rgba(12, 26, 60, 0.82);
   box-shadow:
@@ -119,12 +123,36 @@ html {
     inset 0 0 16px rgba(65, 103, 198, 0.12);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .discover-button:hover {
+    background-color: rgba(12, 26, 60, 0.82);
+    box-shadow:
+      0 0 14px rgba(48, 85, 180, 0.32),
+      0 0 28px rgba(28, 55, 132, 0.18),
+      inset 0 0 16px rgba(65, 103, 198, 0.12);
+  }
+
+  .discover-button:hover .discover-button__label {
+    opacity: 0;
+  }
+
+  .discover-button:hover .discover-button__icon {
+    width: calc(100% - 0.6em);
+    background-color: #AEE6FB;
+  }
+
+  .discover-button:hover .discover-button__icon svg {
+    transform: translateX(0.1em);
+  }
+}
+
 .discover-button:active {
   background-color: rgba(16, 32, 76, 0.92);
   box-shadow:
     0 0 18px rgba(48, 85, 180, 0.4),
     0 0 32px rgba(28, 55, 132, 0.24),
     inset 0 0 18px rgba(65, 103, 198, 0.18);
+  transform: scale(0.98);
 }
 
 .discover-button:focus-visible {
@@ -136,10 +164,6 @@ html {
   position: relative;
   z-index: 1;
   transition: opacity 120ms ease;
-}
-
-.discover-button:hover .discover-button__label {
-  opacity: 0;
 }
 
 .discover-button__icon {
@@ -157,19 +181,10 @@ html {
   transition: width 300ms ease;
 }
 
-.discover-button:hover .discover-button__icon {
-  width: calc(100% - 0.6em);
-  background-color: #AEE6FB;
-}
-
 .discover-button__icon svg {
   width: 1.1em;
   flex: 0 0 auto;
   transition: transform 300ms ease;
-}
-
-.discover-button:hover .discover-button__icon svg {
-  transform: translateX(0.1em);
 }
 
 .discover-button:active .discover-button__icon {
@@ -189,6 +204,7 @@ html {
   }
 
   .discover-button:hover .discover-button__icon svg,
+  .discover-button:active,
   .discover-button:active .discover-button__icon {
     transform: none;
   }
