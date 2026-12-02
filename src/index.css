@@ -1581,13 +1581,55 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 }
 
 @media (max-width: 640px) {
+  .vmo-experience::before,
+  .vmo-progress,
+  .vmo-node,
+  .vision-statement::before,
+  .mission-copy-line::before,
+  .objective-row::before,
+  .objective-row::after,
+  .vision-horizon {
+    display: none;
+  }
+
+  .known-section > .fluid-container,
+  .inside-section > .fluid-container {
+    padding-block: 2rem;
+  }
+
+  .known-copy {
+    gap: 1.5rem;
+  }
+
+  .inside-intro {
+    margin-bottom: 1.5rem;
+  }
+
+  .inside-community-invitation {
+    margin-top: 1.25rem;
+  }
+
   .known-club-intro {
     font-size: 1.25rem;
     line-height: 1.75rem;
   }
 
+  .vision-container,
+  .mission-container {
+    padding-block-start: 2rem;
+  }
+
+  .objectives-container {
+    padding-block: 2rem 3rem;
+  }
+
   .vmo-label {
     font-size: 1.875rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .mission-copy .vmo-label {
+    margin-bottom: 0.75rem;
   }
 
   .vision-statement,
@@ -1596,17 +1638,81 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     font-size: 1.125rem;
   }
 
+  .objective-row {
+    padding-block: 1rem;
+  }
+
+  .vmo-experience {
+    --vmo-objective-number-width: 2.5rem;
+    --vmo-objective-gap: 0.5rem;
+  }
+
+  #team > .fluid-container,
+  .team-faculty-section > .fluid-container,
+  .team-student-section > .fluid-container {
+    padding-block: 1.25rem;
+  }
+
+  .team-faculty-section > .fluid-container,
+  .team-student-section > .fluid-container {
+    gap: 0.75rem;
+  }
+
+  .student-team-card,
+  .faculty-team-card {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
   .faculty-team-card__photo {
-    width: clamp(6.3rem, 25.2vw, 12.6rem);
+    width: clamp(5rem, 21vw, 7rem);
   }
 
   .student-team-card:not(.faculty-team-card) .student-team-card__photo {
-    width: 90%;
+    width: 80%;
   }
 
-  .team-faculty-section .grid,
-  .team-student-section .grid {
+  .team-faculty-section .grid {
     gap: 0.75rem;
+  }
+
+  .team-student-section .grid {
+    gap: 0.5rem;
+  }
+
+  .bnb-footer__inner {
+    padding-block: 2.5rem 1.5rem;
+  }
+
+  .bnb-footer__columns {
+    gap: 1.75rem;
+    padding-bottom: 2rem;
+  }
+
+  .bnb-footer__tagline {
+    margin-top: 1rem;
+  }
+
+  .bnb-footer__heading {
+    margin-bottom: 1rem;
+  }
+
+  .bnb-footer__link-list,
+  .bnb-footer__contact-list {
+    gap: 0.75rem;
+  }
+
+  .bnb-footer__contact-link {
+    gap: 0.75rem;
+  }
+
+  .bnb-footer__contact-link svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .bnb-footer__bottom {
+    padding-top: 1rem;
   }
 }
 

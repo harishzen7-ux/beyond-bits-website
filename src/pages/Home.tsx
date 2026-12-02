@@ -253,7 +253,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
                   className="known-reveal known-story known-club-intro font-body text-body-lg text-pretty"
                   data-reading-reveal
                 >
-                  That’s the question behind the foundation of<span className="known-club-intro__highlight">Beyond Bits</span>, the student-led quantum computing club at <span className="known-club-intro__highlight">Rajalakshmi Engineering College</span>.
+                  That’s the question behind the foundation of{' '}<span className="known-club-intro__highlight">Beyond Bits</span>, the student-led quantum computing club at <span className="known-club-intro__highlight">Rajalakshmi Engineering College</span>.
                 </p>
 
                 <p
