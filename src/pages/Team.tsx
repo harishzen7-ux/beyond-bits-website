@@ -59,6 +59,7 @@ export const Team: React.FC = () => {
       {/* 1. Page Intro */}
       <section id="team" className="scroll-mt-32 bg-background border-b border-outline-subtle">
         <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
+          <div className="vision-horizon team-divider" aria-hidden="true" />
           <p className="font-label text-label-sm uppercase text-accent">
             THE PEOPLE BEHIND BNB
           </p>
@@ -126,6 +127,7 @@ export const Team: React.FC = () => {
               className="student-team-group"
               aria-labelledby={`student-group-${index}`}
             >
+              <div className="vision-horizon team-divider" aria-hidden="true" />
               <h3
                 id={`student-group-${index}`}
                 className="font-headline text-title-lg text-on-surface"
