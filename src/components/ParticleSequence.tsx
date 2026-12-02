@@ -22,8 +22,8 @@ interface CanvasParticle {
 const STRIDE = 12;
 const FIRST_VISIBLE_PROGRESS = 0.25;
 const INTRO_SCROLL_VIEWS = 1.05;
+const CENTER_REACHED_TOLERANCE_PX = 2;
 const CENTER_GESTURE_QUIET_MS = 240;
-const CENTER_GESTURE_SEPARATION_MS = 160;
 const MORPH_DURATION_MS = 4300;
 const LOGO_REVEAL_DURATION_MS = 420;
 const LOGO_HOLD_MS = 600;
@@ -344,7 +344,6 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
   const startWhenCenteredRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
   const touchGestureCanStartSequenceRef = useRef(false);
-  const lastScrollInputAtRef = useRef(Number.NEGATIVE_INFINITY);
   const onDockedRef = useRef(onDocked);
   const flightStartRef = useRef({ x: 0, y: 0, width: 0 });
   const [phase, setPhaseState] = useState<Phase>('intro');
@@ -378,13 +377,6 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       setPhaseState(next);
     };
 
-    const noteScrollInput = () => {
-      const now = performance.now();
-      const isNewGesture = now - lastScrollInputAtRef.current >= CENTER_GESTURE_SEPARATION_MS;
-      lastScrollInputAtRef.current = now;
-      return isNewGesture;
-    };
-
     const scheduleCenterReady = () => {
       centerReadyRef.current = false;
       if (centerTimerRef.current !== null) window.clearTimeout(centerTimerRef.current);
@@ -402,7 +394,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         || phaseRef.current === 'flight' || phaseRef.current === 'docked') return;
 
       const bounds = scene.getBoundingClientRect();
-      const travel = clamp(-bounds.top / Math.max(1, window.innerHeight * INTRO_SCROLL_VIEWS));
+      const travelDistance = Math.max(1, window.innerHeight * INTRO_SCROLL_VIEWS);
+      const travel = clamp(-bounds.top / travelDistance);
       if (reducedMotionRef.current) {
         cloudLayer.style.opacity = '0';
         cloudLayer.style.transform = 'translate3d(0, 0, 0)';
@@ -413,7 +406,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       if (travel > 0.01 && phaseRef.current === 'intro') setPhase('centering');
       if (travel <= 0.01 && phaseRef.current === 'centering') setPhase('intro');
-      if (travel >= 1) {
+      if (travel >= 1 - CENTER_REACHED_TOLERANCE_PX / travelDistance) {
         const justReachedCenter = !centerReachedRef.current;
         centerReachedRef.current = true;
         if (justReachedCenter) scheduleCenterReady();
@@ -494,7 +487,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       const waitForCenter = () => {
         if (!autoCenteringRef.current) return;
-        if (Math.abs(window.scrollY - target) <= 1) {
+        if (Math.abs(window.scrollY - target) <= CENTER_REACHED_TOLERANCE_PX) {
           autoCenteringRef.current = false;
           centerScrollFrameRef.current = null;
           updateTravel();
@@ -508,7 +501,6 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
     const handleWheel = (event: WheelEvent) => {
       if (event.deltaY > 0) setShowScrollHint(false);
-      const isNewGesture = noteScrollInput();
       if (phaseRef.current === 'docked') return;
       if (isPlaying() || autoCenteringRef.current) {
         event.preventDefault();
@@ -521,7 +513,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         return;
       }
       event.preventDefault();
-      if (centerReadyRef.current || isNewGesture) startSequence();
+      if (centerReadyRef.current) startSequence();
       else scheduleCenterReady();
     };
 
@@ -538,7 +530,6 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const handleKeyDown = (event: KeyboardEvent) => {
       const isDownwardGesture = isDownKey(event);
       if (isDownwardGesture) setShowScrollHint(false);
-      const isNewGesture = isDownwardGesture ? noteScrollInput() : false;
       if (phaseRef.current === 'docked') return;
       if ((isPlaying() || autoCenteringRef.current) && isScrollKey(event)) {
         event.preventDefault();
@@ -551,7 +542,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         return;
       }
       event.preventDefault();
-      if (centerReadyRef.current || isNewGesture) startSequence();
+      if (centerReadyRef.current) startSequence();
       else scheduleCenterReady();
     };
 
