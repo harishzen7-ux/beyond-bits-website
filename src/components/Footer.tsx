@@ -13,7 +13,7 @@ const CONTACT_DESTINATIONS = {
     handle: 'bnb_rec',
     url: 'https://www.instagram.com/bnb_rec?utm_source=ig_web_button_share_sheet&lqvp=ZDNlZDc0MzIxNw==',
   },
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/company/bnbrec/',
   email: 'bnb.rec@rajalakshmi.edu.in',
 };
 
@@ -31,7 +31,7 @@ const contactLinks: ContactLink[] = [
     icon: 'instagram',
   },
   {
-    label: 'LinkedIn',
+    label: 'BNB REC',
     href: CONTACT_DESTINATIONS.linkedin || undefined,
     icon: 'linkedin',
   },

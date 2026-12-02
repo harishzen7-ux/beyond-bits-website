@@ -20,66 +20,66 @@
   "students": [
     {
       "id": "student-1",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Harish V",
+      "role": "President",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-2",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Baron A B",
+      "role": "Vice President",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-3",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Lawrence V",
+      "role": "Secretary",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-4",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Anto Sherine S",
+      "role": "Human Resource Manager",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-5",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Darshan B",
+      "role": "Ambassador",
+      "department": "CSE (CS)",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-6",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Akshaya Priya M",
+      "role": "Chief Financial Officer",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-7",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Vanitha B",
+      "role": "Chief Operational Officer",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     },
     {
       "id": "student-8",
-      "name": "[STUDENT NAME]",
-      "role": "[ROLE]",
-      "department": "[DEPARTMENT]",
-      "year": "[YEAR]",
+      "name": "Basha Khan P L",
+      "role": "Chief Technical Officer",
+      "department": "CSBS",
+      "year": "II year",
       "photo": null
     }
   ]

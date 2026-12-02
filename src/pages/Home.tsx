@@ -12,6 +12,10 @@ interface AmbientParticlesProps {
   intro?: boolean;
 }
 
+const clampProgress = (value: number) => (
+  Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0
+);
+
 const AmbientParticles: React.FC<AmbientParticlesProps> = ({ intro = true }) => (
   <Particles
     particleColors={['#4143ff', '#7da5ff', '#000389']}
@@ -89,10 +93,8 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
         if (!section) return;
 
         const bounds = section.getBoundingClientRect();
-        const progress = Math.min(
-          1,
-          Math.max(0, (window.innerHeight - bounds.top) / (section.offsetHeight + window.innerHeight)),
-        );
+        const scrollRange = Math.max(1, section.offsetHeight + window.innerHeight);
+        const progress = clampProgress((window.innerHeight - bounds.top) / scrollRange);
         setReadingProgress(progress);
 
         const questions = questionParagraphRef.current;
@@ -150,8 +152,8 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
         <div className="fluid-container particle-hero-inner pt-lg md:pt-xl pb-lg md:pb-2xl">
           <div className="hero-meta mb-2xl flex flex-wrap items-center justify-between gap-sm border-b border-outline-subtle pb-md">
             <span>STUDENT-LED QUANTUM COMPUTING CLUB</span>
-            <span>RAJALAKSHMI ENGINEERING COLLEGE</span>
-            <span>CHENNAI, INDIA</span>
+            <span className="hero-meta__secondary">RAJALAKSHMI ENGINEERING COLLEGE</span>
+            <span className="hero-meta__secondary">CHENNAI, INDIA</span>
           </div>
 
           <h1 className="hero-display mb-3xl text-on-surface">
@@ -159,7 +161,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
             <span>WHAT&apos;S NEXT</span>
           </h1>
 
-          <div className="mt-[200px] flex flex-col">
+          <div className="mt-16 md:mt-36 lg:mt-[200px] flex flex-col">
             <div className="flex flex-wrap items-center gap-sm">
               <a
                 href="#learning-path"
@@ -179,7 +181,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
               </a>
             </div>
 
-            <p className="mt-[50px] font-body text-body-md text-on-surface-muted max-w-[640px] text-pretty">
+            <p className="hero-description mt-[50px] font-body text-body-md text-on-surface-muted max-w-[640px] text-pretty">
               A student community exploring quantum computing<br className="hidden md:block" />
               {' '}through ideas, experiments, and collaboration.
             </p>
@@ -248,39 +250,32 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
                 </p>
 
                 <p
-                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                  className="known-reveal known-story known-club-intro font-body text-body-lg text-pretty"
                   data-reading-reveal
                 >
-                  Beyond Bits (BNB), the Quantum Computing and Technology Club of Rajalakshmi Engineering College, is a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
+                  That’s the question behind the foundation of<span className="known-club-intro__highlight">Beyond Bits</span>, the student-led quantum computing club at <span className="known-club-intro__highlight">Rajalakshmi Engineering College</span>.
                 </p>
 
                 <p
                   className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
                   data-reading-reveal
                 >
-                  From classical computing and programming to quantum concepts and emerging technologies, BNB brings learning, experimentation and research together under one roof.
+                  It&apos;s a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
                 </p>
 
                 <p
                   className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
                   data-reading-reveal
                 >
-                  Here, ideas are discussed, concepts are challenged, experiments don&apos;t always go as planned and every attempt becomes a chance to learn something new.
+                  We start with small experiments. Build a circuit with one qubit, measure it, and see what happens when you run it again. Change a gate and see how the results shift. Those simple experiments give us something concrete to talk about when we get to bigger ideas like superposition and entanglement.
                 </p>
 
                 <p
-                  className="known-reveal known-breakthrough font-body text-body-lg text-on-surface text-pretty"
+                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
                   data-reading-reveal
                 >
-                  Because the next breakthrough doesn&apos;t necessarily come from knowing more. Sometimes, it comes from thinking differently.
+                  From there, we ask what quantum computers might be useful for, where classical methods still work best, and how the two can work together.
                 </p>
-
-                <div className="known-reveal known-signoff" data-reading-reveal>
-                  <p className="font-headline text-title-lg text-on-surface">
-                    This is BNB, the Quantum computing club of REC!
-                  </p>
-                  <span className="known-signoff-line" aria-hidden="true" />
-                </div>
               </div>
             </div>
           </div>

@@ -198,7 +198,10 @@ const styles = `
     height: .08em;
     border-radius: 50%;
     background: var(--white);
-    box-shadow: 0 0 .025em .005em rgba(244, 250, 255, .36), 0 0 .07em .012em rgba(100, 238, 255, .16);
+    box-shadow:
+      0 0 .04em .01em rgba(244, 250, 255, .55),
+      0 0 .12em .025em rgba(100, 238, 255, .42),
+      0 0 .24em .04em rgba(100, 238, 255, .22);
   }
 
   @keyframes cyan-launch-in { from { opacity: 0; } to { opacity: 1; } }

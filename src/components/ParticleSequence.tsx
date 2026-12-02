@@ -42,7 +42,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return image.decode().then(() => image);
 }
 
-function buildParticles(image: HTMLImageElement): Float32Array {
+function buildParticles(image: HTMLImageElement, density = 1): Float32Array {
   const mask = document.createElement('canvas');
   mask.width = image.width;
   mask.height = image.height;
@@ -69,7 +69,7 @@ function buildParticles(image: HTMLImageElement): Float32Array {
 
       const index = (Math.floor(py) * image.width + Math.floor(px)) * 4;
       const coverage = pixels[index + 3] / 255;
-      if (coverage < 0.2) continue;
+      if (coverage < 0.2 || (density < 1 && random() > density)) continue;
 
       const radius = Math.pow(random(), 1.1) * (1.03 + random() * 0.19);
       const branch = Math.floor(random() * 4) * Math.PI / 2;
@@ -343,11 +343,12 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
   const autoCenteringRef = useRef(false);
   const startWhenCenteredRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
-  const touchGestureStartedNewRef = useRef(false);
+  const touchGestureCanStartSequenceRef = useRef(false);
   const lastScrollInputAtRef = useRef(Number.NEGATIVE_INFINITY);
   const onDockedRef = useRef(onDocked);
   const flightStartRef = useRef({ x: 0, y: 0, width: 0 });
   const [phase, setPhaseState] = useState<Phase>('intro');
+  const [showScrollHint, setShowScrollHint] = useState(false);
 
   onDockedRef.current = onDocked;
 
@@ -392,6 +393,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         if (!centerReachedRef.current || phaseRef.current === 'docked') return;
         centerReadyRef.current = true;
         if (phaseRef.current === 'centering') setPhase('centered');
+        setShowScrollHint(true);
       }, CENTER_GESTURE_QUIET_MS);
     };
 
@@ -418,6 +420,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       } else {
         centerReachedRef.current = false;
         centerReadyRef.current = false;
+        setShowScrollHint(false);
         if (centerTimerRef.current !== null) {
           window.clearTimeout(centerTimerRef.current);
           centerTimerRef.current = null;
@@ -504,6 +507,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     };
 
     const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY > 0) setShowScrollHint(false);
       const isNewGesture = noteScrollInput();
       if (phaseRef.current === 'docked') return;
       if (isPlaying() || autoCenteringRef.current) {
@@ -533,6 +537,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const isDownwardGesture = isDownKey(event);
+      if (isDownwardGesture) setShowScrollHint(false);
       const isNewGesture = isDownwardGesture ? noteScrollInput() : false;
       if (phaseRef.current === 'docked') return;
       if ((isPlaying() || autoCenteringRef.current) && isScrollKey(event)) {
@@ -551,7 +556,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     };
 
     const handleTouchStart = (event: TouchEvent) => {
-      touchGestureStartedNewRef.current = noteScrollInput();
+      touchGestureCanStartSequenceRef.current =
+        centerReachedRef.current && centerReadyRef.current;
       touchStartYRef.current = event.touches[0]?.clientY ?? null;
     };
 
@@ -565,17 +571,23 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const currentY = event.touches[0]?.clientY;
       if (startY === null || currentY === undefined || startY - currentY < 12) return;
 
-      const isNewGesture = touchGestureStartedNewRef.current || noteScrollInput();
-      touchGestureStartedNewRef.current = false;
       event.preventDefault();
-      if (!centerReachedRef.current) beginCentering();
-      else if (centerReadyRef.current || isNewGesture) startSequence();
-      else scheduleCenterReady();
+      if (!centerReachedRef.current) {
+        setShowScrollHint(false);
+        touchGestureCanStartSequenceRef.current = false;
+        beginCentering();
+      } else if (centerReadyRef.current && touchGestureCanStartSequenceRef.current) {
+        setShowScrollHint(false);
+        touchGestureCanStartSequenceRef.current = false;
+        startSequence();
+      } else if (!centerReadyRef.current) {
+        scheduleCenterReady();
+      }
     };
 
     const handleTouchEnd = () => {
       touchStartYRef.current = null;
-      touchGestureStartedNewRef.current = false;
+      touchGestureCanStartSequenceRef.current = false;
       if (centerReachedRef.current && !centerReadyRef.current) scheduleCenterReady();
     };
 
@@ -713,7 +725,11 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const settledImage = await loadImage('/bnb-particle-logo.png');
       if (!active) return;
 
-      const points = buildParticles(settledImage);
+      const viewportArea = stage.clientWidth * stage.clientHeight;
+      const density = stage.clientWidth <= 640
+        ? Math.min(1, viewportArea / (1280 * 900))
+        : 1;
+      const points = buildParticles(settledImage, density);
       scene.dataset.particleCount = String(points.length / STRIDE);
       try {
         draw = createWebGLRenderer(webglCanvas, points);
@@ -811,6 +827,15 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         </div>
       </div>
       <div className="particle-hero-content">{children}</div>
+      <div
+        className={`particle-scroll-hint${showScrollHint ? ' is-visible' : ''}`}
+        aria-hidden={!showScrollHint}
+      >
+        <span>Scroll down to continue</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 2.5v10m-4-4 4 4 4-4" />
+        </svg>
+      </div>
     </section>
   );
 };

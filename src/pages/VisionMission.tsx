@@ -1,60 +1,33 @@
 import React, { useEffect, useRef } from 'react';
 
-const visionStatement = 'To build an active, inclusive and innovation-driven student community that develops Quantum Computing competence, creative problem-solving, teamwork and readiness for future academic and career opportunities.';
+const visionStatement = 'Build a student community where anyone curious about quantum computing and next gen tech can get started and find people to explore it with.';
 
 const missionStatements = [
-  'Organize meaningful technical events, workshops, seminars and peer-learning sessions.',
-  'Provide practical exposure to relevant tools, technologies and real-world problem-solving methods.',
-  'Encourage interdisciplinary collaboration, student projects and participation in competitions.',
-  'Develop communication, leadership, event-management and teamwork skills alongside technical knowledge.',
+  'Help students learn quantum computing through peer-led workshops, hands-on experiments, and team projects.',
 ];
 
 const objectives = [
-  'Strengthen students’ technical and Quantum Computing foundations through structured, beginner-friendly learning opportunities.',
-  'Promote innovation, critical thinking and project-based learning.',
-  'Create opportunities for students to demonstrate their skills through contests, presentations and showcases.',
-  'Connect students with faculty members, alumni, industry professionals and technical communities where feasible.',
-  'Maintain a supportive and accessible environment for students with different experience levels.',
+  'Run beginner-friendly workshops and regular meetups where members can learn from one another.',
+  'Bring students from different disciplines together to work on quantum computing projects.',
+  'Give members opportunities to lead sessions, mentor beginners, and organise club events.',
+  'Showcase student work through demos and support teams entering hackathons and quantum computing challenges.',
+  'Connect members with researchers and other student clubs through guest talks, joint workshops, and project feedback.',
 ];
 
-interface RevealLine {
-  group: string;
-  top: number;
-  words: HTMLSpanElement[];
-}
-
-interface ObjectiveRow {
-  element: HTMLLIElement;
-  top: number;
-  numberTop: number;
-}
-
-interface RevealCopyProps {
-  group: string;
+interface CopyProps {
   text: string;
   className: string;
 }
 
-const RevealCopy: React.FC<RevealCopyProps> = ({ group, text, className }) => {
-  const words = text.split(' ');
+const Copy: React.FC<CopyProps> = ({ text, className }) => (
+  <p className={className}>{text}</p>
+);
 
-  return (
-    <p className={className} data-vmo-copy={group}>
-      {words.map((word, index) => (
-        <React.Fragment key={`${group}-${index}`}>
-          <span
-            className="vmo-copy-word"
-            data-vmo-word
-            data-vmo-word-key={`${group}-${index}`}
-          >
-            {word}
-          </span>
-          {index < words.length - 1 ? ' ' : null}
-        </React.Fragment>
-      ))}
-    </p>
-  );
-};
+interface RailConnector {
+  element: HTMLElement;
+  top: number;
+  hasEndpointDot: boolean;
+}
 
 export const VisionMission: React.FC = () => {
   const experienceRef = useRef<HTMLDivElement>(null);
@@ -64,194 +37,84 @@ export const VisionMission: React.FC = () => {
     if (!experience) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const revealLines: RevealLine[] = [];
-    const objectiveRows: ObjectiveRow[] = [];
-    const artElements = Array.from(
-      experience.querySelectorAll<HTMLElement>('[data-vmo-art]'),
-    );
-    const artTriggers = Array.from(
-      experience.querySelectorAll<HTMLElement>('[data-vmo-art-trigger]'),
-    );
-    const checkpointNodes = Array.from(
-      experience.querySelectorAll<HTMLElement>('.vmo-node'),
-    );
+    const connectors: RailConnector[] = [];
     let frame = 0;
-    let displayedProgress: number | null = null;
-    let lastProgressFrameTime: number | null = null;
     let active = true;
 
     const measure = () => {
-      revealLines.length = 0;
-      experience.querySelectorAll<HTMLSpanElement>('[data-vmo-word]').forEach((word) => {
-        const group = word.closest<HTMLElement>('[data-vmo-copy]')?.dataset.vmoCopy;
-        if (!group) return;
+      connectors.length = 0;
+      experience.querySelectorAll<HTMLElement>(
+        '.vision-statement, .mission-copy-line, .objective-row',
+      ).forEach((element) => {
+        const bounds = element.getBoundingClientRect();
+        const hasEndpointDot = element.classList.contains('objective-row');
+        const pseudoTop = hasEndpointDot
+          ? bounds.height / 2
+          : Number.parseFloat(window.getComputedStyle(element, '::before').top) || 0;
 
-        const documentTop = word.getBoundingClientRect().top + window.scrollY;
-        const previousLine = revealLines[revealLines.length - 1];
-        if (previousLine && previousLine.group === group
-          && Math.abs(previousLine.top - documentTop) < 1.5) {
-          previousLine.words.push(word);
-          return;
-        }
-
-        revealLines.push({ group, top: documentTop, words: [word] });
-      });
-
-      objectiveRows.length = 0;
-      experience.querySelectorAll<HTMLLIElement>('.objective-row').forEach((element) => {
-        const rowBounds = element.getBoundingClientRect();
-        const number = element.querySelector<HTMLElement>('.objective-number');
-        const numberBounds = number?.getBoundingClientRect();
-        objectiveRows.push({
+        connectors.push({
           element,
-          top: rowBounds.top + window.scrollY,
-          numberTop: numberBounds
-            ? numberBounds.top + window.scrollY + numberBounds.height / 2
-            : rowBounds.top + window.scrollY,
+          top: bounds.top + window.scrollY + pseudoTop,
+          hasEndpointDot,
         });
       });
-    };
-
-    const showEverything = () => {
-      experience.querySelectorAll<HTMLElement>('.vmo-copy-word').forEach((element) => {
-        element.style.opacity = '1';
-      });
-      experience.querySelectorAll<HTMLElement>('.objective-row').forEach((element) => {
-        element.style.setProperty('--vmo-row-text-opacity', '1');
-        element.style.setProperty('--vmo-branch-opacity', '0.35');
-        element.style.setProperty('--vmo-endpoint-opacity', '0.55');
-        element.style.setProperty('--vmo-branch-glow', '2.5px');
-        element.style.setProperty('--vmo-number-glow', '6px');
-      });
-      artElements.forEach((element) => {
-        element.style.opacity = element.dataset.vmoArt === 'vision' ? '0.38' : '0.34';
-      });
-      artTriggers.forEach((element) => element.classList.add('is-entered'));
     };
 
     const update = () => {
       frame = 0;
       if (!active) return;
 
-      const viewportHeight = window.innerHeight;
-      const experienceBounds = experience.getBoundingClientRect();
-      const targetProgress = Math.min(
-        1,
-        Math.max(0, (viewportHeight - experienceBounds.top) / (viewportHeight + experienceBounds.height)),
-      );
-      const currentTime = performance.now();
-      if (displayedProgress === null || reducedMotion.matches) {
-        displayedProgress = targetProgress;
-        lastProgressFrameTime = currentTime;
-      } else {
-        const elapsed = lastProgressFrameTime === null
-          ? 16
-          : Math.max(0, currentTime - lastProgressFrameTime);
-        const easing = 1 - Math.exp(-elapsed / 110);
-        displayedProgress += (targetProgress - displayedProgress) * easing;
-        lastProgressFrameTime = currentTime;
-        if (Math.abs(targetProgress - displayedProgress) < 0.001) {
-          displayedProgress = targetProgress;
-        }
-      }
-      experience.style.setProperty('--vmo-progress', String(displayedProgress));
-
-      const progressTipTop = experienceBounds.top + window.scrollY
-        + displayedProgress * experienceBounds.height;
-      const revealDistance = Math.max(72, viewportHeight * 0.12);
-      const getTipProgress = (targetTop: number) => {
-        const distance = targetTop - progressTipTop;
-        const linearProgress = Math.min(1, Math.max(0, 1 - distance / revealDistance));
-        return linearProgress * linearProgress * (3 - 2 * linearProgress);
-      };
-
-      checkpointNodes.forEach((node) => {
-        const documentTop = node.getBoundingClientRect().top + window.scrollY;
-        const progress = getTipProgress(documentTop);
-        node.style.setProperty('--vmo-checkpoint-opacity', String(0.35 + progress * 0.65));
-      });
-
       if (reducedMotion.matches) {
-        showEverything();
+        experience.style.setProperty('--vmo-progress', '0');
+        connectors.forEach(({ element, hasEndpointDot }) => {
+          element.style.setProperty('--vmo-connector-opacity', '0.42');
+          element.style.setProperty('--vmo-connector-glow', '2px');
+          if (hasEndpointDot) {
+            element.style.setProperty('--vmo-endpoint-glow', '2px');
+          }
+        });
         return;
       }
 
-      const artProgress = new Map<string, number[]>();
+      const viewportHeight = window.innerHeight;
+      const bounds = experience.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(
+        0,
+        (viewportHeight - bounds.top) / Math.max(1, viewportHeight + bounds.height),
+      ));
+      experience.style.setProperty('--vmo-progress', String(progress));
 
-      revealLines.forEach((line) => {
-        const group = line.group === 'vision' ? 'vision' : 'mission';
-        const progress = getTipProgress(line.top);
-
-        const opacity = 0.5 + progress * 0.5;
-        line.words.forEach((word) => {
-          word.style.opacity = String(opacity);
-        });
-        const groupProgress = artProgress.get(group) || [];
-        groupProgress.push(progress);
-        artProgress.set(group, groupProgress);
-      });
-
-      objectiveRows.forEach(({ element, top, numberTop }) => {
-        const progress = getTipProgress(top);
-        const numberProgress = getTipProgress(numberTop);
-
-        element.style.setProperty(
-          '--vmo-row-text-opacity',
-          String(0.5 + progress * 0.5),
-        );
-        element.style.setProperty('--vmo-branch-opacity', String(0.12 + progress * 0.38));
-        element.style.setProperty('--vmo-endpoint-opacity', String(0.24 + progress * 0.5));
-        element.style.setProperty('--vmo-branch-glow', `${progress * 2.5}px`);
-        element.style.setProperty('--vmo-number-glow', `${numberProgress * 6}px`);
-      });
-
-      artElements.forEach((element) => {
-        const values = artProgress.get(element.dataset.vmoArt || '') || [];
-        const progress = values.length
-          ? values.reduce((total, value) => total + value, 0) / values.length
-          : 0;
-        element.style.opacity = String(
-          element.dataset.vmoArt === 'vision'
-            ? 0.12 + progress * 0.38
-            : 0.08 + progress * 0.34,
-        );
-      });
-
-      artTriggers.forEach((element) => {
-        if (element.classList.contains('is-entered')) return;
-        const bounds = element.getBoundingClientRect();
-        if (bounds.top <= viewportHeight * 0.9 && bounds.bottom > 0) {
-          element.classList.add('is-entered');
+      const railTipTop = bounds.top + window.scrollY + progress * bounds.height;
+      const rampDistance = Math.max(48, viewportHeight * 0.06);
+      connectors.forEach(({ element, top, hasEndpointDot }) => {
+        const amount = Math.min(1, Math.max(0, 1 - (top - railTipTop) / rampDistance));
+        const eased = amount * amount * (3 - 2 * amount);
+        element.style.setProperty('--vmo-connector-opacity', String(0.42 + eased * 0.58));
+        element.style.setProperty('--vmo-connector-glow', `${2 + eased * 10}px`);
+        if (hasEndpointDot) {
+          element.style.setProperty('--vmo-endpoint-glow', `${2 + eased * 10}px`);
         }
       });
-
-      if (!reducedMotion.matches && Math.abs(targetProgress - displayedProgress) >= 0.001) {
-        frame = window.requestAnimationFrame(update);
-      }
     };
 
     const scheduleUpdate = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
-
     const handleResize = () => {
       measure();
       scheduleUpdate();
     };
-
     const resizeObserver = typeof ResizeObserver === 'undefined'
       ? null
       : new ResizeObserver(handleResize);
-    if (resizeObserver) {
-      resizeObserver.observe(experience);
-      experience.querySelectorAll<HTMLElement>('[data-vmo-copy], .objective-row')
-        .forEach((element) => resizeObserver.observe(element));
-    }
 
-    const handleMotionChange = () => scheduleUpdate();
-    reducedMotion.addEventListener('change', handleMotionChange);
+    resizeObserver?.observe(experience);
+    experience.querySelectorAll<HTMLElement>(
+      '.vision-statement, .mission-copy-line, .objective-row',
+    ).forEach((element) => resizeObserver?.observe(element));
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', handleResize);
+    reducedMotion.addEventListener('change', scheduleUpdate);
     measure();
     update();
     void document.fonts.ready.then(() => {
@@ -262,87 +125,74 @@ export const VisionMission: React.FC = () => {
       active = false;
       if (frame) window.cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
-      reducedMotion.removeEventListener('change', handleMotionChange);
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', handleResize);
+      reducedMotion.removeEventListener('change', scheduleUpdate);
     };
   }, []);
 
   return (
-    <div className="vmo-experience" ref={experienceRef}>
-      <div className="vmo-progress" aria-hidden="true">
-        <span className="vmo-progress__fill" />
+  <div className="vmo-experience" ref={experienceRef}>
+    <div className="vmo-progress" aria-hidden="true">
+      <span className="vmo-progress__fill" />
+    </div>
+    <section id="vision-mission" className="vision-section vmo-section">
+      <div className="fluid-container vision-container">
+        <h2 className="vmo-label">
+          <span className="vmo-node" aria-hidden="true" />
+          VISION
+        </h2>
+        <Copy
+          text={visionStatement}
+          className="vision-statement font-display text-on-surface text-pretty"
+        />
+        <div className="vision-horizon" aria-hidden="true" />
       </div>
-      <section
-        id="vision-mission"
-        className="vision-section vmo-section"
-        data-vmo-art-trigger
-      >
-        <div className="fluid-container vision-container">
-          <h2 className="vmo-label">
-            <span className="vmo-node" aria-hidden="true" />
-            VISION
-          </h2>
-          <RevealCopy
-            group="vision"
-            text={visionStatement}
-            className="vision-statement font-display text-on-surface text-pretty"
-          />
-          <div className="vision-horizon" data-vmo-art="vision" aria-hidden="true" />
-        </div>
-      </section>
+    </section>
 
-      <section
-        className="mission-section vmo-section"
-        data-vmo-art-trigger
-      >
-        <div className="fluid-container mission-container">
-          <div className="mission-layout">
-            <div className="mission-copy">
-              <h2 className="vmo-label">
-                <span className="vmo-node" aria-hidden="true" />
-                MISSION
-              </h2>
-              <div className="mission-grid">
-                {missionStatements.map((statement, index) => (
-                  <RevealCopy
-                    key={statement}
-                    group={`mission-${index}`}
-                    text={statement}
-                    className="mission-copy-line font-body text-body-lg text-on-surface-muted text-pretty"
-                  />
-                ))}
-              </div>
+    <section className="mission-section vmo-section">
+      <div className="fluid-container mission-container">
+        <div className="mission-layout">
+          <div className="mission-copy">
+            <h2 className="vmo-label">
+              <span className="vmo-node" aria-hidden="true" />
+              MISSION
+            </h2>
+            <div className="mission-grid">
+              {missionStatements.map((statement) => (
+                <Copy
+                  key={statement}
+                  text={statement}
+                  className="mission-copy-line font-body text-body-lg text-on-surface-muted text-pretty"
+                />
+              ))}
             </div>
           </div>
-          <div
-            className="vision-horizon mission-horizon"
-            data-vmo-art="mission"
-            aria-hidden="true"
-          />
         </div>
-      </section>
+        <div className="vision-horizon mission-horizon" aria-hidden="true" />
+      </div>
+    </section>
 
-      <section className="objectives-section vmo-section">
-        <div className="fluid-container objectives-container">
-          <h2 className="vmo-label">
-            <span className="vmo-node" aria-hidden="true" />
-            OBJECTIVES
-          </h2>
-          <ol className="objectives-list">
-            {objectives.map((objective, index) => (
-              <li key={objective} className="objective-row">
-                <span className="objective-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <p className="font-body text-body-md text-on-surface-muted text-pretty">
-                  {objective}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-    </div>
+    <section className="objectives-section vmo-section">
+      <div className="fluid-container objectives-container">
+        <h2 className="vmo-label">
+          <span className="vmo-node" aria-hidden="true" />
+          OBJECTIVES
+        </h2>
+        <ol className="objectives-list">
+          {objectives.map((objective, index) => (
+            <li key={objective} className="objective-row">
+              <span className="objective-number" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <p className="font-body text-body-md text-on-surface-muted text-pretty">
+                {objective}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </div>
   );
 };

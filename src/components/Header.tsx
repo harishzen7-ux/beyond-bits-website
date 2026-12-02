@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 interface HeaderProps {
   introDocked: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navItems = [
     { name: 'Home', path: '#home' },
     { name: 'Inside BNB', path: '#inside-bnb' },
@@ -23,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
       </a>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background">
+      <header className="site-header sticky top-0 z-40 bg-background">
         <div className="fluid-container py-sm flex flex-wrap items-center justify-between gap-md">
           <a
             href="#home"
@@ -41,12 +42,30 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
             />
           </a>
 
-          <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-center gap-xs md:gap-sm">
+          <button
+            type="button"
+            className="site-menu-toggle"
+            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+
+          <nav
+            id="primary-navigation"
+            aria-label="Primary navigation"
+            className={`site-nav${isMenuOpen ? ' is-open' : ''}`}
+          >
             {navItems.map((item) => (
               <a
                 key={item.path}
                 href={item.path}
                 className="nav-link inline-flex items-center min-h-[44px] px-sm text-on-surface-muted hover:text-on-surface active:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
+                onClick={() => window.setTimeout(() => setIsMenuOpen(false), 0)}
               >
                 <span className="font-label text-body-sm">{item.name}</span>
               </a>

@@ -4,25 +4,22 @@ const topics = [
   {
     id: 'why-we-started',
     title: 'Why We Started',
-    description:
-      'Curiosity deserves room to grow. Students often have ideas they want to explore but may struggle to find the space, guidance, or people to explore them with. We started BNB to give those ideas a place to take shape.',
+    description: 'We wanted a club where students could ask questions freely and find people to try their ideas with.',
   },
   {
     id: 'what-we-explore',
     title: 'What We Explore',
-    description:
-      'BNB brings together students interested in programming, artificial intelligence, quantum computing, cybersecurity, and emerging technologies. Members experiment with real tools, build projects, and exchange ideas as they learn together.',
+    description: 'In workshops and project teams, we build quantum circuits, test them on simulators, and explore how quantum and classical computing can work together.',
   },
   {
     id: 'where-you-start',
     title: 'Where You Start',
-    description:
-      'Whether you’re taking your first step into tech or already exploring advanced concepts, BNB is a place to ask questions, contribute to projects, and discover what you’re capable of.',
+    description: 'Come to a meetup, share your thoughts on quantum computing, or gain insights, or join a project team. As you get involved, you can lead a session or help new members get started.',
   },
 ];
 
 const introduction =
-  'Beyond Bits (BNB) is a student-driven technical and research community at Rajalakshmi Engineering College. We started with one simple idea: learning should go beyond the classroom.';
+  'Beyond Bits is a student-run club for anyone curious about quantum computing. Members lead workshops, build projects together, and share what they learn at club meetups.';
 
 const communityInvitation = [
   'If you love tech, this is a place where you can start, ask questions and grow.',

@@ -62,35 +62,35 @@ export const Team: React.FC = () => {
             Faculty Coordinators
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 items-stretch gap-[12px] lg:gap-md">
+          <div className="grid grid-cols-1 items-stretch gap-[12px] lg:gap-md">
             {faculty.map((member) => (
               <article
                 key={member.id}
-                className="flex flex-col md:flex-row items-start gap-md h-full p-md md:p-[20px] rounded bg-surface border border-outline"
+                className="student-team-card faculty-team-card"
               >
                 {member.photo ? (
                   <img
                     src={member.photo}
                     alt={`Photo of ${member.name}`}
-                    className="w-[120px] h-[120px] shrink-0 rounded-md object-cover border border-outline-subtle"
+                    className="student-team-card__photo faculty-team-card__photo"
                   />
                 ) : (
                   <div
                     role="img"
                     aria-label={`Photo placeholder for ${member.name}`}
-                    className="w-[120px] h-[120px] shrink-0 rounded-md flex items-center justify-center border border-outline-subtle bg-surface"
+                    className="student-team-card__photo student-team-card__photo--placeholder faculty-team-card__photo"
                   >
-                    <UserPlaceholderIcon />
+                    <UserPlaceholderIcon className="h-16 w-16" />
                   </div>
                 )}
-                <div className="flex flex-col gap-xs">
-                  <h3 className="font-headline text-title-lg text-accent">
+                <div className="student-team-card__details faculty-team-card__details">
+                  <h3 className="font-headline text-title-lg">
                     {member.name}
                   </h3>
-                  <p className="font-label text-body-sm font-semibold text-accent">
+                  <p className="student-team-card__role font-label text-body-sm font-semibold">
                     {member.designation}, {member.department}
                   </p>
-                  <p className="font-body text-body-md italic text-on-surface-muted text-pretty">
+                  <p className="faculty-team-card__message font-body text-body-md text-on-surface-muted text-pretty">
                     {member.message}
                   </p>
                 </div>
@@ -107,35 +107,35 @@ export const Team: React.FC = () => {
             Student Team
           </h2>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 items-stretch gap-[12px] lg:gap-md">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-stretch gap-[12px] lg:gap-md">
             {students.map((student) => (
               <article
                 key={student.id}
-                className="flex flex-col items-center text-center gap-sm h-full p-md md:p-[20px] rounded bg-surface border border-outline"
+                className="student-team-card"
               >
                 {student.photo ? (
                   <img
                     src={student.photo}
                     alt={`Photo of ${student.name}`}
-                    className="w-full aspect-square rounded object-cover border border-outline-subtle"
+                    className="student-team-card__photo"
                   />
                 ) : (
                   <div
                     role="img"
                     aria-label={`Photo placeholder for ${student.name}`}
-                    className="w-full aspect-square rounded flex items-center justify-center border border-outline-subtle bg-surface"
+                    className="student-team-card__photo student-team-card__photo--placeholder"
                   >
                     <UserPlaceholderIcon />
                   </div>
                 )}
-                <div className="flex flex-col gap-xs">
-                  <h3 className="font-headline text-title-md text-accent">
+                <div className="student-team-card__details">
+                  <h3 className="font-headline text-title-md">
                     {student.name}
                   </h3>
-                  <p className="font-label text-body-sm font-semibold text-accent">
+                  <p className="student-team-card__role font-label text-body-sm font-semibold">
                     {student.role}
                   </p>
-                  <p className="font-body text-body-sm text-on-surface-muted">
+                  <p className="student-team-card__meta font-body text-body-sm">
                     {student.department} · {student.year}
                   </p>
                 </div>
