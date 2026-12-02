@@ -154,7 +154,7 @@ export const VisionMission: React.FC = () => {
           displayedProgress = targetProgress;
         }
       }
-      experience.style.setProperty('--vmo-progress', `${displayedProgress * 100}%`);
+      experience.style.setProperty('--vmo-progress', String(displayedProgress));
 
       const progressTipTop = experienceBounds.top + window.scrollY
         + displayedProgress * experienceBounds.height;

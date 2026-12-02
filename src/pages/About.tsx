@@ -151,114 +151,116 @@ export const About: React.FC = () => {
       className={`inside-section scroll-mt-32 bg-background border-b border-outline-subtle${hasEntered ? ' is-revealed' : ''}`}
     >
       <div className="fluid-container py-2xl md:py-4xl">
-        <div className="inside-heading mb-md">
-          <p className="font-label text-label-sm uppercase inside-eyebrow">
-            ABOUT BEYOND BITS
-          </p>
-          <h2 className="mt-sm font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Inside Beyond Bits
-          </h2>
-        </div>
-
-        <p className="inside-intro mb-2xl max-w-4xl font-body text-body-lg text-on-surface-muted text-pretty">
-          {introduction}
-        </p>
-        <div className="inside-tabs-layout">
-          <div
-            className="inside-tabs hidden lg:flex"
-            role="tablist"
-            aria-label="Inside Beyond Bits topics"
-            aria-orientation="vertical"
-          >
-            <span
-              className="inside-tab-indicator"
-              aria-hidden="true"
-              style={{ transform: `translateY(${selectedIndex * 68}px)` }}
-            />
-            {topics.map((topic, index) => (
-              <button
-                key={topic.id}
-                ref={(element) => {
-                  tabButtonsRef.current[index] = element;
-                }}
-                id={`inside-tab-${topic.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selectedTopic === topic.id}
-                aria-controls="inside-desktop-panel"
-                tabIndex={selectedTopic === topic.id ? 0 : -1}
-                className={`inside-tab${selectedTopic === topic.id ? ' is-active' : ''}`}
-                onClick={() => setSelectedTopic(topic.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                {topic.title}
-              </button>
-            ))}
+        <div className="inside-content">
+          <div className="inside-heading mb-md">
+            <p className="font-label text-label-sm uppercase inside-eyebrow">
+              ABOUT BEYOND BITS
+            </p>
+            <h2 className="mt-sm font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+              Inside Beyond Bits
+            </h2>
           </div>
 
-          <div
-            id="inside-desktop-panel"
-            className="inside-desktop-panel hidden lg:flex"
-            role="tabpanel"
-            aria-labelledby={`inside-tab-${selected.id}`}
-            tabIndex={0}
-          >
-            <div key={selected.id} className="inside-panel-copy">
-              <p className="font-body text-body-lg text-on-surface-muted text-pretty">
-                {selected.description}
-              </p>
+          <p className="inside-intro mb-2xl max-w-4xl font-body text-body-lg text-on-surface-muted text-pretty">
+            {introduction}
+          </p>
+          <div className="inside-tabs-layout">
+            <div
+              className="inside-tabs hidden lg:flex"
+              role="tablist"
+              aria-label="Inside Beyond Bits topics"
+              aria-orientation="vertical"
+            >
+              <span
+                className="inside-tab-indicator"
+                aria-hidden="true"
+                style={{ transform: `translateY(${selectedIndex * 68}px)` }}
+              />
+              {topics.map((topic, index) => (
+                <button
+                  key={topic.id}
+                  ref={(element) => {
+                    tabButtonsRef.current[index] = element;
+                  }}
+                  id={`inside-tab-${topic.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedTopic === topic.id}
+                  aria-controls="inside-desktop-panel"
+                  tabIndex={selectedTopic === topic.id ? 0 : -1}
+                  className={`inside-tab${selectedTopic === topic.id ? ' is-active' : ''}`}
+                  onClick={() => setSelectedTopic(topic.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                >
+                  {topic.title}
+                </button>
+              ))}
+            </div>
+
+            <div
+              id="inside-desktop-panel"
+              className="inside-desktop-panel hidden lg:flex"
+              role="tabpanel"
+              aria-labelledby={`inside-tab-${selected.id}`}
+              tabIndex={0}
+            >
+              <div key={selected.id} className="inside-panel-copy">
+                <p className="font-body text-body-lg text-on-surface-muted text-pretty">
+                  {selected.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="inside-accordion lg:hidden">
+              {topics.map((topic, index) => {
+                const isActive = selectedTopic === topic.id;
+
+                return (
+                  <article key={topic.id} className={`inside-accordion-item${isActive ? ' is-active' : ''}`}>
+                    <h3>
+                      <button
+                        type="button"
+                        id={`inside-mobile-tab-${topic.id}`}
+                        className="inside-accordion-trigger"
+                        aria-expanded={isActive}
+                        aria-controls={`inside-mobile-panel-${topic.id}`}
+                        onClick={() => setSelectedTopic(topic.id)}
+                      >
+                        <span className="inside-accordion-index" aria-hidden="true">
+                          0{index + 1}
+                        </span>
+                        <span>{topic.title}</span>
+                        <span className="inside-accordion-icon" aria-hidden="true">
+                          {isActive ? '−' : '+'}
+                        </span>
+                      </button>
+                    </h3>
+                    <div
+                      id={`inside-mobile-panel-${topic.id}`}
+                      className="inside-accordion-panel"
+                      role="region"
+                      aria-labelledby={`inside-mobile-tab-${topic.id}`}
+                      hidden={!isActive}
+                    >
+                      {isActive && (
+                        <p
+                          key={topic.id}
+                          className="inside-panel-copy font-body text-body-md text-on-surface-muted text-pretty"
+                        >
+                          {topic.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
-
-          <div className="inside-accordion lg:hidden">
-            {topics.map((topic, index) => {
-              const isActive = selectedTopic === topic.id;
-
-              return (
-                <article key={topic.id} className={`inside-accordion-item${isActive ? ' is-active' : ''}`}>
-                  <h3>
-                    <button
-                      type="button"
-                      id={`inside-mobile-tab-${topic.id}`}
-                      className="inside-accordion-trigger"
-                      aria-expanded={isActive}
-                      aria-controls={`inside-mobile-panel-${topic.id}`}
-                      onClick={() => setSelectedTopic(topic.id)}
-                    >
-                      <span className="inside-accordion-index" aria-hidden="true">
-                        0{index + 1}
-                      </span>
-                      <span>{topic.title}</span>
-                      <span className="inside-accordion-icon" aria-hidden="true">
-                        {isActive ? '−' : '+'}
-                      </span>
-                    </button>
-                  </h3>
-                  <div
-                    id={`inside-mobile-panel-${topic.id}`}
-                    className="inside-accordion-panel"
-                    role="region"
-                    aria-labelledby={`inside-mobile-tab-${topic.id}`}
-                    hidden={!isActive}
-                  >
-                    {isActive && (
-                      <p
-                        key={topic.id}
-                        className="inside-panel-copy font-body text-body-md text-on-surface-muted text-pretty"
-                      >
-                        {topic.description}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+          <div className="inside-community-invitation mt-lg max-w-4xl flex flex-col gap-sm font-body text-body-md text-on-surface-muted text-pretty">
+            {communityInvitation.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
-        </div>
-        <div className="inside-community-invitation mt-lg max-w-4xl flex flex-col gap-sm font-body text-body-md text-on-surface-muted text-pretty">
-          {communityInvitation.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
         </div>
       </div>
     </section>

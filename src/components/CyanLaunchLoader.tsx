@@ -1,0 +1,229 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+
+type CyanLaunchLoaderProps = {
+  onComplete?: () => void;
+};
+
+const letters = "LAUNCHING".split("");
+const revealOrder = [0, 3, 6, 5, 2, 1, 7, 4, 8];
+const exitOrder = [6, 7, 5, 4, 1, 3, 2, 0, 8];
+
+export default function CyanLaunchLoader({ onComplete }: CyanLaunchLoaderProps) {
+  const [progress, setProgress] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const notified = useRef(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) {
+      setFinished(true);
+      return;
+    }
+
+    let frame: number;
+    const startedAt = performance.now();
+    const updateProgress = (now: number) => {
+      const fraction = Math.min(1, Math.max(0, (now - startedAt) / 1450));
+      setProgress(Math.round(100 * fraction));
+      if (fraction < 1) frame = window.requestAnimationFrame(updateProgress);
+    };
+    const handlePreferenceChange = () => {
+      if (preference.matches) setFinished(true);
+    };
+
+    frame = window.requestAnimationFrame(updateProgress);
+    preference.addEventListener("change", handlePreferenceChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      preference.removeEventListener("change", handlePreferenceChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (finished && !notified.current) {
+      notified.current = true;
+      onComplete?.();
+    }
+  }, [finished, onComplete]);
+
+  if (finished) return null;
+
+  return (
+    <div className="cyan-launch" role="status" aria-label="Launching">
+      <style>{styles}</style>
+      <div
+        className="cyan-launch__panel"
+        aria-hidden="true"
+        onAnimationEnd={(event) => {
+          if (event.animationName === "cyan-launch-collapse") setFinished(true);
+        }}
+      />
+      <div className="cyan-launch__boundary" aria-hidden="true" />
+
+      <div className="cyan-launch__row" aria-hidden="true">
+        <div className="cyan-launch__title">
+          {letters.map((letter, index) => (
+            <span
+              key={index}
+              style={{
+                "--appear": `${420 + revealOrder.indexOf(index) * 96}ms`,
+                "--depart": `${2200 + exitOrder.indexOf(index) * 135}ms`,
+              } as CSSProperties}
+            >
+              {letter}
+            </span>
+          ))}
+        </div>
+        <span className="cyan-launch__mark"><i /></span>
+        <span className="cyan-launch__count">{progress}</span>
+      </div>
+    </div>
+  );
+}
+
+const styles = `
+  @font-face {
+    font-family: "Cyan Launch Display";
+    src: url("data:font/woff;base64,d09GRgABAAAAAAR4AAoAAAAABsQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAADhAAAADAAAABgSB1E8GNtYXAAAAO0AAAAUgAAAGoBEAITZ2x5ZgAAAPQAAAHnAAADqMC8LDVoZWFkAAADHAAAADYAAAA2L4EmRGhoZWEAAANkAAAAHwAAACQFfAImaG10eAAAA1QAAAANAAAAKAI/AABsb2NhAAAC9AAAACgAAAAoB6cIk21heHAAAALcAAAAGAAAACAAFwAZbmFtZQAABAgAAABjAAAAuAvxIAtwb3N0AAAEbAAAAAwAAAAgAAMAAHicZZKts5tAFMXvhWnTj3ltthmayuwgYjOTYfIkEvnkk09eGYmsREauRCKRyMhK/gQkElkR9vVeFl43bTYK7j2/wzkLCPwLINzBOwB1VDrSBsnygzE3/GJ5+xEe+P1Jb1WcxFG8Oar4jLuzaY1p26A+n8envsef+AHQ24GEJeWsNE+SbSloxjwoxoy8ua8yx9IRS6tjcoxWmvBALOxWnoiq3K7zisDb+jz5lRPLmZyYcGcbzG4dpvbqzap7QpyIo5nxPCyQ4tmuLxdb+94+CWUjkCRUcdHNkF/4eOt+449xuHeUyKCOGBLpug6gaSwYHIyxawPh2+SKdZc8V3qPsdqqUPyIFaSWI22Ixpoo2Nn2igfb/pPrxBHKtcTHykGksbtvZn0pK3GYiA8hcKgCegWpGYmaLGdsT6Xx0/3ODG5iymrRiFb85yLL0mmkqdjNs/pSi0afpv1dQ5wd6v1SEjKSpCXexMKW+HLr/On1QtRqsrqdLo01AViDQA5VYm8aEQLvbn6Bb16/bvPErl3BbvfQuo7zbFo3lUd+Lz65NYzxxZYBvEIZFIbj9Bp74DwjcXja/43iNMfDQSxxMIdJQ5p2RF2aDmSaS/WfV/ed+7n/DUuYll3NN0C8ik9xzncAuwr+AGHv7ioAeJxjYGRgYBBmEGdgZgABJgY0AAAE5gAxAAAAAAAPACkAPQBYAG4AiwChALYA1QDoAQcBKQFAAV0BfQGPAbMB1AABAAAAAQAA++jvVV8PPPUAAwPoAAAAAOc1cSIAAAAA5zVxIgAAAAACAAMgAAAAAwACAAAAAAAAeJxjsmcgCgAAChEAQgAAAHicY2BkYGCu+r+MgYHJnoGBwZ6JgQEoggIYAUvdAqgAeJxjYGYyZ5zAwMrAwkAYMCJz7IEASBkwhDJX/V/GwMBcxRCFUMOsACSAGADKEgWWeJxjYGBgYmBgYAZiESDJCKZZGMKAtAAQgsQtGRwZnBk8GXwY/BhC//8HihiARdxhIv9v/j/4/yADw/+t/3f+Xwc2AwS4GGCAjYGVgQMAHisTGQAAeJxjYGBgZXBiYGZgZOFkYGSQYWCAspkY+IA8CJuZQYlBC8pmQVLDBhT1AcJEhlKGPIZkhgwGBQYXhkyGYoYChhygaCVDEEMqQzpQFsQrQlGJqk6XwZBBj8EArwoUswAqNBgRAHicY2BmwAsAAH0ABA==") format("woff");
+    font-display: block;
+  }
+
+  .cyan-launch {
+    --black: #000;
+    --white: #f4faff;
+    --cyan: #64eeff;
+    --iris-x: 64%;
+    --iris-y: 46.8%;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: hidden;
+    isolation: isolate;
+    color: var(--white);
+    font-family: "Cyan Launch Display", ui-monospace, monospace;
+  }
+
+  .cyan-launch__panel {
+    position: absolute;
+    inset: 0;
+    background: var(--black);
+    clip-path: circle(150vmax at var(--iris-x) var(--iris-y));
+    animation: cyan-launch-collapse 1200ms 3800ms cubic-bezier(.65, 0, .35, 1) forwards;
+    will-change: clip-path;
+  }
+
+  .cyan-launch__boundary {
+    position: absolute;
+    top: var(--iris-y);
+    left: var(--iris-x);
+    width: 300vmax;
+    height: 300vmax;
+    border: max(1px, .08vmin) solid rgba(37, 99, 235, .55);
+    border-radius: 50%;
+    box-shadow: 0 0 18px rgba(37, 99, 235, .34), inset 0 0 10px rgba(37, 99, 235, .08);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation:
+      cyan-launch-boundary-scale 1200ms 3800ms cubic-bezier(.65, 0, .35, 1) forwards,
+      cyan-launch-boundary-glow 1200ms 3800ms ease-in-out forwards;
+    will-change: transform, opacity;
+  }
+
+  .cyan-launch__row {
+    position: absolute;
+    inset: 46.8% 2.5% auto 3.6%;
+    display: grid;
+    grid-template-columns: 58% 13% 1fr;
+    align-items: center;
+    transform: translateY(-50%);
+    font-size: min(8.3vw, 16svh);
+    line-height: .98;
+    white-space: nowrap;
+  }
+
+  .cyan-launch__title { display: flex; }
+  .cyan-launch__title, .cyan-launch__count {
+    font-family: "Lexend", sans-serif;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+
+  .cyan-launch__title span {
+    display: inline-block;
+    opacity: 0;
+    animation: cyan-launch-in 330ms var(--appear) ease-out forwards,
+      cyan-launch-out 430ms var(--depart) ease-in forwards;
+  }
+
+  .cyan-launch__count {
+    justify-self: end;
+    opacity: 0;
+    animation: cyan-launch-in 190ms 480ms ease-out forwards,
+    cyan-launch-out 490ms 2500ms ease-in forwards;
+  }
+
+  .cyan-launch__mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    width: .68em;
+    height: .68em;
+    opacity: 0;
+    animation: cyan-launch-in 460ms 610ms ease-out forwards,
+      cyan-launch-out 480ms 4520ms ease-in forwards;
+  }
+
+  .cyan-launch__mark::before {
+    content: "";
+    position: absolute;
+    width: .62em;
+    height: .62em;
+    border: max(1px, .03em) solid rgba(100, 238, 255, .16);
+    border-top-color: var(--cyan);
+    border-right-color: rgba(100, 238, 255, .72);
+    border-bottom-color: rgba(100, 238, 255, .4);
+    border-radius: 50%;
+    box-shadow: 0 0 .1em rgba(100, 238, 255, .18);
+    pointer-events: none;
+    animation: cyan-launch-spin 900ms linear infinite;
+  }
+
+  .cyan-launch__mark i {
+    z-index: 1;
+    width: .08em;
+    height: .08em;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 0 .025em .005em rgba(244, 250, 255, .36), 0 0 .07em .012em rgba(100, 238, 255, .16);
+  }
+
+  @keyframes cyan-launch-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes cyan-launch-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes cyan-launch-spin { to { transform: rotate(360deg); } }
+  @keyframes cyan-launch-collapse {
+    from { clip-path: circle(150vmax at var(--iris-x) var(--iris-y)); }
+    to { clip-path: circle(0vmax at var(--iris-x) var(--iris-y)); }
+  }
+  @keyframes cyan-launch-boundary-scale {
+    from { transform: translate(-50%, -50%) scale(1); }
+    to { transform: translate(-50%, -50%) scale(0); }
+  }
+  @keyframes cyan-launch-boundary-glow {
+    0%, 100% { opacity: 0; }
+    16% { opacity: .4; }
+    48% { opacity: .55; }
+    82% { opacity: .36; }
+  }
+
+  @media (max-width: 540px) {
+    .cyan-launch__row { inset-inline: 4%; grid-template-columns: 60% 12% 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cyan-launch { display: none; }
+  }
+`;

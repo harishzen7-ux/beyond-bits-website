@@ -25,7 +25,8 @@ const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_GESTURE_QUIET_MS = 240;
 const CENTER_GESTURE_SEPARATION_MS = 160;
 const MORPH_DURATION_MS = 4300;
-const LOGO_HOLD_MS = 420;
+const LOGO_REVEAL_DURATION_MS = 420;
+const LOGO_HOLD_MS = 600;
 const FLIGHT_DURATION_MS = 1250;
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -62,8 +63,8 @@ function buildParticles(image: HTMLImageElement): Float32Array {
 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const px = (col + 0.5 + (random() - 0.5) * 0.22) * grid;
-      const py = (row + 0.5 + (random() - 0.5) * 0.22) * grid;
+      const px = (col + 0.5 + (random() - 0.5) * 0.82) * grid;
+      const py = (row + 0.5 + (random() - 0.5) * 0.82) * grid;
       if (px >= image.width || py >= image.height) continue;
 
       const index = (Math.floor(py) * image.width + Math.floor(px)) * 4;
@@ -112,8 +113,6 @@ const vertexSource = `
 
   varying mediump vec4 vColor;
   varying mediump float vSize;
-  varying mediump float vStretch;
-  varying mediump vec2 vDirection;
   varying mediump float vSettled;
 
   void main() {
@@ -162,23 +161,20 @@ const vertexSource = `
     float spark = smoothstep(0.955, 0.999, seed);
     float foreground = smoothstep(0.48, 0.91, position.z);
     float twinkle = 0.83 + 0.17 * sin(uTime * (0.95 + seed * 2.0) + phase);
-    float dustSize = (0.82 + seed * 1.43 + spark * (1.6 + foreground * 2.9)) * uDpr * perspective;
-    float logoSize = max(1.05, uScale * 5.5 / 794.0);
+    float dustSize = (0.82 + seed * 1.43 + spark * (1.6 + foreground * 2.9))
+      * 0.78 * uDpr * perspective;
+    float logoSize = max(0.9, uScale * 4.6 / 794.0);
     float arrivalSpeed = 4.0 * arrive * (1.0 - arrive);
-    float stretch = 1.0 + spark * (energy * 3.7 + arrivalSpeed * 2.7);
+    float sparkScale = 1.0 + spark * (energy * 2.2 + arrivalSpeed * 1.5);
     vSize = mix(dustSize, logoSize, settled);
-    gl_PointSize = clamp(vSize * stretch, 1.0, 42.0);
-    vStretch = gl_PointSize / max(vSize, 1.0);
-    vec2 heading = (drift.xy + vec2(-rotated.y, rotated.x)) * (1.0 - arrive)
-      + (landing.xy - approach.xy) * (2.0 * arrive);
-    vDirection = normalize(heading + vec2(0.0001, 0.0));
+    gl_PointSize = clamp(vSize * sparkScale, 1.0, 42.0);
 
     vec3 cobalt = vec3(0.10, 0.41, 0.99);
     vec3 ice = vec3(0.63, 0.87, 1.0);
     float light = smoothstep(-0.61, 0.76, position.z) * 0.70 + aSeed.z * 0.30;
     vec3 dustColor = mix(cobalt, ice, light);
     dustColor = mix(dustColor, vec3(0.86, 0.95, 1.0), spark * 0.78);
-    float dustAlpha = (0.31 + light * 0.54 + spark * 0.35) * twinkle;
+    float dustAlpha = (0.31 + light * 0.54 + spark * 0.35) * twinkle * 0.72;
     dustAlpha *= 1.0 - energy * (0.16 + 0.21 * aSeed.y);
     float sweep = mix(-1.45, 1.45, smoothstep(0.75, 0.99, uProgress));
     float gleam = (1.0 - smoothstep(0.02, 0.22, abs(aLogo.x + aLogo.y * 0.36 - sweep)))
@@ -195,17 +191,12 @@ const fragmentSource = `
 
   varying mediump vec4 vColor;
   varying mediump float vSize;
-  varying mediump float vStretch;
-  varying mediump vec2 vDirection;
   varying mediump float vSettled;
 
   void main() {
     vec2 point = (gl_PointCoord - 0.5) * 2.0;
-    point.y = -point.y;
-    vec2 crosswise = vec2(-vDirection.y, vDirection.x);
-    vec2 shape = vec2(dot(point, vDirection), dot(point, crosswise) * vStretch);
-    float lengthFromCenter = length(shape);
-    float feather = mix(0.25, 0.85, vSettled);
+    float lengthFromCenter = length(point);
+    float feather = mix(0.2, 0.62, vSettled);
     float opacity = (1.0 - smoothstep(feather, 1.0, lengthFromCenter)) * vColor.a;
     opacity *= mix(min(1.0, vSize), 1.0, vSettled);
     gl_FragColor = vec4(vColor.rgb * opacity, opacity);
@@ -282,7 +273,6 @@ function createWebGLRenderer(canvas: HTMLCanvasElement, points: Float32Array): D
 function createCanvasRenderer(
   canvas: HTMLCanvasElement,
   points: Float32Array,
-  image: HTMLImageElement,
 ): DrawFrame {
   const context = canvas.getContext('2d', { alpha: true });
   if (!context) throw new Error('Canvas 2D particle rendering is unavailable.');
@@ -305,37 +295,30 @@ function createCanvasRenderer(
   return (progress, time, dpr, scale) => {
     const cx = canvas.width / 2;
     const cy = canvas.height / 2;
-    const reveal = ease(0.89, 1, progress);
     context.clearRect(0, 0, canvas.width, canvas.height);
-    if (reveal < 1) {
-      for (const particle of particles) {
-        const releaseAt = 0.035 + (particle.x + 1.45) * 0.06 + particle.seed * 0.09;
-        const release = ease(releaseAt, releaseAt + 0.28, progress);
-        const arriveAt = 0.45 + (1 - particle.seed) * 0.14 + particle.u * 0.065;
-        const arrive = ease(arriveAt, arriveAt + 0.31, progress);
-        const wave = particle.x * 3.4 + particle.z * 3.1 + release * 2.1;
-        const curl = release * (0.51 + particle.seed * 0.5);
-        const bend = 2 * arrive * (1 - arrive);
-        const depth = 1 / (1 - (particle.z * (1 - arrive) + bend * 0.36) * 0.23);
-        const airX = particle.x * Math.cos(curl) - particle.y * Math.sin(curl)
-          + 0.04 * Math.sin(particle.phase + time * 0.7)
-          + release * (0.28 + Math.cos(wave) * 0.3);
-        const airY = particle.x * Math.sin(curl) + particle.y * Math.cos(curl)
-          + 0.04 * Math.cos(particle.phase + time * 0.8)
-          + release * Math.sin(wave) * 0.4;
-        const x = (mix(airX, particle.u, arrive) + bend * particle.z * 0.77) * depth;
-        const y = (mix(airY, particle.v, arrive) - bend * particle.x * 0.68) * depth;
-        const size = dpr * (particle.seed > 0.955 ? 2.5 : 1.15) * depth;
-        context.fillStyle = arrive > 0.62 ? particle.color : (particle.z > 0.12 ? '#72bbff' : '#2866d9');
-        context.globalAlpha = (1 - reveal) * (0.22 + particle.seed * 0.58);
-        context.fillRect(cx + x * scale - size / 2, cy - y * scale - size / 2, size, size);
-      }
-    }
-
-    if (reveal > 0) {
-      const height = scale * 2 * image.height / image.width;
-      context.globalAlpha = reveal;
-      context.drawImage(image, cx - scale, cy - height / 2, 2 * scale, height);
+    for (const particle of particles) {
+      const releaseAt = 0.035 + (particle.x + 1.45) * 0.06 + particle.seed * 0.09;
+      const release = ease(releaseAt, releaseAt + 0.28, progress);
+      const arriveAt = 0.45 + (1 - particle.seed) * 0.14 + particle.u * 0.065;
+      const arrive = ease(arriveAt, arriveAt + 0.31, progress);
+      const wave = particle.x * 3.4 + particle.z * 3.1 + release * 2.1;
+      const curl = release * (0.51 + particle.seed * 0.5);
+      const bend = 2 * arrive * (1 - arrive);
+      const depth = 1 / (1 - (particle.z * (1 - arrive) + bend * 0.36) * 0.23);
+      const airX = particle.x * Math.cos(curl) - particle.y * Math.sin(curl)
+        + 0.04 * Math.sin(particle.phase + time * 0.7)
+        + release * (0.28 + Math.cos(wave) * 0.3);
+      const airY = particle.x * Math.sin(curl) + particle.y * Math.cos(curl)
+        + 0.04 * Math.cos(particle.phase + time * 0.8)
+        + release * Math.sin(wave) * 0.4;
+      const x = (mix(airX, particle.u, arrive) + bend * particle.z * 0.77) * depth;
+      const y = (mix(airY, particle.v, arrive) - bend * particle.x * 0.68) * depth;
+      const size = dpr * (particle.seed > 0.955 ? 2.5 : 1.15) * 0.78 * depth;
+      context.fillStyle = arrive > 0.62 ? particle.color : (particle.z > 0.12 ? '#72bbff' : '#2866d9');
+      context.globalAlpha = (0.22 + particle.seed * 0.58) * 0.72;
+      context.beginPath();
+      context.arc(cx + x * scale, cy - y * scale, size / 2, 0, Math.PI * 2);
+      context.fill();
     }
     context.globalAlpha = 1;
   };
@@ -422,7 +405,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         cloudLayer.style.opacity = '0';
         cloudLayer.style.transform = 'translate3d(0, 0, 0)';
       } else {
-        cloudLayer.style.opacity = String(0.5 + travel * 0.5);
+        cloudLayer.style.opacity = '1';
         cloudLayer.style.transform = `translate3d(0, ${(1 - travel) * 14}vh, 0)`;
       }
 
@@ -668,13 +651,18 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       }
 
       draw?.(progressRef.current, clock, dpr, markScale);
-      const reveal = reducedMotionRef.current ? 1 : ease(0.975, 1, progressRef.current);
+      const handingOffLogo = phaseRef.current === 'holding' || phaseRef.current === 'flight';
+      const reveal = reducedMotionRef.current
+        ? 1
+        : handingOffLogo
+          ? ease(0, 1, (now - holdStartedAt) / LOGO_REVEAL_DURATION_MS)
+          : 0;
       if (renderer === 'webgl') {
-        webglCanvas.style.opacity = String(1 - reveal ** 3);
+        webglCanvas.style.opacity = String(1 - reveal);
         logoFlight.style.opacity = String(reveal);
       } else {
-        fallbackCanvas.style.opacity = phaseRef.current === 'flight' ? '0' : '1';
-        logoFlight.style.opacity = progressRef.current >= 1 ? '1' : '0';
+        fallbackCanvas.style.opacity = String(1 - reveal);
+        logoFlight.style.opacity = String(reveal);
       }
       if (phaseRef.current === 'flight') {
         const amount = clamp((now - flightStartedAt) / FLIGHT_DURATION_MS);
@@ -713,7 +701,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           dock();
           return;
         }
-      } else if (phaseRef.current === 'holding' && now - holdStartedAt >= LOGO_HOLD_MS) {
+      } else if (phaseRef.current === 'holding'
+        && now - holdStartedAt >= LOGO_REVEAL_DURATION_MS + LOGO_HOLD_MS) {
         startFlight(now);
       }
 
@@ -721,13 +710,10 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     };
 
     const init = async () => {
-      const [maskImage, settledImage] = await Promise.all([
-        loadImage('/bnb-particle-mask.png'),
-        loadImage('/bnb-particle-logo.png'),
-      ]);
+      const settledImage = await loadImage('/bnb-particle-logo.png');
       if (!active) return;
 
-      const points = buildParticles(maskImage);
+      const points = buildParticles(settledImage);
       scene.dataset.particleCount = String(points.length / STRIDE);
       try {
         draw = createWebGLRenderer(webglCanvas, points);
@@ -744,7 +730,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           console.error('WebGL particle context was lost; switching to Canvas 2D.');
           try {
             renderer = 'canvas2d';
-            draw = createCanvasRenderer(fallbackCanvas, points, settledImage);
+            draw = createCanvasRenderer(fallbackCanvas, points);
             webglCanvas.style.display = 'none';
             fallbackCanvas.style.display = 'block';
             resize();
@@ -754,7 +740,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         }, { once: true });
       } else {
         renderer = 'canvas2d';
-        draw = createCanvasRenderer(fallbackCanvas, points, settledImage);
+        draw = createCanvasRenderer(fallbackCanvas, points);
         webglCanvas.style.display = 'none';
         fallbackCanvas.style.display = 'block';
       }

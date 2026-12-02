@@ -5,15 +5,16 @@ import { About } from './pages/About';
 import { VisionMission } from './pages/VisionMission';
 import { Team } from './pages/Team';
 import { usePageTitle } from './hooks/usePageTitle';
-import { StartupLoader } from './components/StartupLoader';
+import CyanLaunchLoader from './components/CyanLaunchLoader';
 
 export const App: React.FC = () => {
+  const [isLoading, setIsLoading] = useState(true);
   const [introDocked, setIntroDocked] = useState(false);
   usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
 
   return (
     <>
-      <StartupLoader />
+      {isLoading && <CyanLaunchLoader onComplete={() => setIsLoading(false)} />}
       <Layout introDocked={introDocked}>
         <Home
           introDocked={introDocked}
