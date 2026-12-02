@@ -23,6 +23,7 @@ const STRIDE = 12;
 const FIRST_VISIBLE_PROGRESS = 0.25;
 const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_REACHED_TOLERANCE_PX = 2;
+const MIN_MOBILE_PARTICLE_DENSITY = 0.5;
 const CENTER_GESTURE_QUIET_MS = 240;
 const MORPH_DURATION_MS = 4300;
 const LOGO_REVEAL_DURATION_MS = 420;
@@ -718,7 +719,10 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       const viewportArea = stage.clientWidth * stage.clientHeight;
       const density = stage.clientWidth <= 640
-        ? Math.min(1, viewportArea / (1280 * 900))
+        ? Math.max(
+          MIN_MOBILE_PARTICLE_DENSITY,
+          Math.min(1, viewportArea / (1280 * 900)),
+        )
         : 1;
       const points = buildParticles(settledImage, density);
       scene.dataset.particleCount = String(points.length / STRIDE);

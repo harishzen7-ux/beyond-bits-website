@@ -1658,14 +1658,47 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     gap: 0.75rem;
   }
 
+  .team-faculty-section > .fluid-container > h2 {
+    font-size: clamp(1.375rem, 5.5vw, 1.625rem);
+    line-height: 1.2;
+  }
+
   .student-team-card,
   .faculty-team-card {
     gap: 0.75rem;
     padding: 0.75rem;
   }
 
+  .faculty-team-card {
+    align-items: center;
+  }
+
   .faculty-team-card__photo {
     width: clamp(5rem, 21vw, 7rem);
+    height: auto;
+    align-self: center;
+    aspect-ratio: 1;
+  }
+
+  .faculty-team-card__details {
+    min-width: 0;
+    gap: 0.3rem;
+  }
+
+  .faculty-team-card__details h3 {
+    font-size: clamp(0.95rem, 4vw, 1.125rem);
+    line-height: 1.2;
+  }
+
+  .faculty-team-card .student-team-card__role {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .faculty-team-card__message {
+    margin-top: 0.15rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
 
   .student-team-card:not(.faculty-team-card) .student-team-card__photo {

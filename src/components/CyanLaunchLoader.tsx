@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
 type CyanLaunchLoaderProps = {
   onComplete?: () => void;
@@ -14,6 +14,23 @@ export default function CyanLaunchLoader({ onComplete }: CyanLaunchLoaderProps) 
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(false);
   const notified = useRef(false);
+
+  useLayoutEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const root = document.documentElement;
+    const previousOverflow = root.style.overflow;
+    const previousPaddingRight = root.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - root.clientWidth;
+
+    root.style.overflow = "hidden";
+    if (scrollbarWidth > 0) root.style.paddingRight = `${scrollbarWidth}px`;
+
+    return () => {
+      root.style.overflow = previousOverflow;
+      root.style.paddingRight = previousPaddingRight;
+    };
+  }, []);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -97,8 +114,11 @@ const styles = `
     --iris-x: 64%;
     --iris-y: 46.8%;
     position: fixed;
-    inset: 0;
+    inset: 0 auto auto 0;
     z-index: 1000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     isolation: isolate;
     color: var(--white);
