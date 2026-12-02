@@ -2,17 +2,17 @@
   "faculty": [
     {
       "id": "faculty-1",
-      "name": "[FACULTY NAME]",
-      "designation": "[DESIGNATION]",
-      "department": "[DEPARTMENT]",
+      "name": "Dr. K.R.Sowmia",
+      "designation": "Head of the Department",
+      "department": "CSBS",
       "message": "“[Short message from the faculty coordinator — 2–3 lines]”",
       "photo": null
     },
     {
       "id": "faculty-2",
-      "name": "[FACULTY NAME]",
-      "designation": "[DESIGNATION]",
-      "department": "[DEPARTMENT]",
+      "name": "Dr. Hemalatha P",
+      "designation": "Associate Professor",
+      "department": "CSBS",
       "message": "“[Short message from the faculty coordinator — 2–3 lines]”",
       "photo": null
     }
@@ -78,6 +78,22 @@
       "id": "student-8",
       "name": "Basha Khan P L",
       "role": "Chief Technical Officer",
+      "department": "CSBS",
+      "year": "II year",
+      "photo": null
+    },
+    {
+      "id": "student-9",
+      "name": "Akash D",
+      "role": "Strategist",
+      "department": "CSBS",
+      "year": "II year",
+      "photo": null
+    },
+    {
+      "id": "student-10",
+      "name": "Ashwini S",
+      "role": "Student Connect",
       "department": "CSBS",
       "year": "II year",
       "photo": null

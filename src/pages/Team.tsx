@@ -24,6 +24,19 @@ export const Team: React.FC = () => {
     faculty: FacultyMember[];
     students: StudentMember[];
   };
+  const studentGroups = [
+    { title: 'EXECUTIVES', members: students.slice(0, 8) },
+    { title: 'CO-EXECUTIVES', members: students.slice(8) },
+  ].filter((group) => group.members.length > 0);
+  const studentCarouselRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+
+  const scrollStudentCarousel = (index: number, direction: -1 | 1) => {
+    const carousel = studentCarouselRefs.current[index];
+    carousel?.scrollBy({
+      left: carousel.clientWidth * direction,
+      behavior: 'smooth',
+    });
+  };
 
   const UserPlaceholderIcon: React.FC<{ className?: string }> = ({ className = 'w-[48px] h-[48px]' }) => (
     <svg
@@ -107,41 +120,82 @@ export const Team: React.FC = () => {
             Student Team
           </h2>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 items-stretch gap-[12px] lg:gap-md">
-            {students.map((student) => (
-              <article
-                key={student.id}
-                className="student-team-card"
+          {studentGroups.map((group, index) => (
+            <section
+              key={group.title}
+              className="student-team-group"
+              aria-labelledby={`student-group-${index}`}
+            >
+              <h3
+                id={`student-group-${index}`}
+                className="font-headline text-title-lg text-on-surface"
               >
-                {student.photo ? (
-                  <img
-                    src={student.photo}
-                    alt={`Photo of ${student.name}`}
-                    className="student-team-card__photo"
-                  />
-                ) : (
-                  <div
-                    role="img"
-                    aria-label={`Photo placeholder for ${student.name}`}
-                    className="student-team-card__photo student-team-card__photo--placeholder"
-                  >
-                    <UserPlaceholderIcon />
-                  </div>
-                )}
-                <div className="student-team-card__details">
-                  <h3 className="font-headline text-title-md">
-                    {student.name}
-                  </h3>
-                  <p className="student-team-card__role font-label text-body-sm font-semibold">
-                    {student.role}
-                  </p>
-                  <p className="student-team-card__meta font-body text-body-sm">
-                    {student.department} · {student.year}
-                  </p>
+                {group.title}
+              </h3>
+              <div className="student-carousel">
+                <button
+                  type="button"
+                  className="student-carousel__nav student-carousel__nav--previous"
+                  aria-label={`Scroll ${group.title} left`}
+                  onClick={() => scrollStudentCarousel(index, -1)}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <div
+                  className="student-carousel__track"
+                  ref={(element) => {
+                    studentCarouselRefs.current[index] = element;
+                  }}
+                >
+                  {group.members.map((student) => (
+                    <article
+                      key={student.id}
+                      className="student-team-card student-carousel__card"
+                    >
+                      {student.photo ? (
+                        <img
+                          src={student.photo}
+                          alt={`Photo of ${student.name}`}
+                          className="student-team-card__photo"
+                        />
+                      ) : (
+                        <div
+                          role="img"
+                          aria-label={`Photo placeholder for ${student.name}`}
+                          className="student-team-card__photo student-team-card__photo--placeholder"
+                        >
+                          <UserPlaceholderIcon />
+                        </div>
+                      )}
+                      <div className="student-team-card__details">
+                        <h4 className="font-headline text-title-md">
+                          {student.name}
+                        </h4>
+                        <p className="student-team-card__role font-label text-body-sm font-semibold">
+                          {student.role}
+                        </p>
+                        <p className="student-team-card__meta font-body text-body-sm">
+                          {student.department} · {student.year}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              </article>
-            ))}
-          </div>
+                <button
+                  type="button"
+                  className="student-carousel__nav student-carousel__nav--next"
+                  aria-label={`Scroll ${group.title} right`}
+                  onClick={() => scrollStudentCarousel(index, 1)}
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+          ))}
         </div>
       </section>
     </>
