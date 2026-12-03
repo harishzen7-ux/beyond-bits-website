@@ -9,7 +9,7 @@ const wrap = (value, count) => ((value % count) + count) % count;
 // Allow an outgoing card to fade on the near side before it wraps to the back.
 const NEAR_SIDE = 0.7;
 
-function MemberPortrait({ item, active }) {
+function MemberPortrait({ item, active, preload }) {
   const [failedImage, setFailedImage] = useState(null);
 
   if (item.image && failedImage !== item.image) {
@@ -18,7 +18,7 @@ function MemberPortrait({ item, active }) {
         className="depth-carousel__image"
         src={item.image}
         alt={item.alt || ''}
-        loading={active ? 'eager' : 'lazy'}
+        loading={active || preload ? 'eager' : 'lazy'}
         decoding="async"
         draggable={false}
         onError={() => setFailedImage(item.image)}
@@ -49,7 +49,7 @@ export default function DepthCarousel({
   visibleCards = 4,
   falloff = 0.19,
   blur = 12,
-  duration = 700,
+  duration = 900,
   autoplay = false,
   autoplayDelay = 3200,
   initialIndex = 0,
@@ -82,6 +82,11 @@ export default function DepthCarousel({
   const direction = tiltDirection === 'left' ? -1 : 1;
   const rearCards = Math.max(0, Math.min(Math.floor(visibleCards) - 1, count - 1));
   const activeIndex = clamp(active, 0, Math.max(0, count - 1));
+  const nextIndex = count > 1
+    ? loop
+      ? wrap(activeIndex + 1, count)
+      : Math.min(activeIndex + 1, count - 1)
+    : activeIndex;
 
   const draw = useCallback((position) => {
     const blurStep = rootRef.current && rootRef.current.clientWidth < 640 ? 5 : 6;
@@ -189,7 +194,9 @@ export default function DepthCarousel({
       const startedAt = performance.now();
       const animate = (now) => {
         const progress = clamp((now - startedAt) / duration, 0, 1);
-        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        const easedProgress = progress < 0.5
+          ? 16 * progress * progress * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 5) / 2;
         positionRef.current = start + (destination - start) * easedProgress;
         draw(positionRef.current);
         if (progress < 1) {
@@ -226,18 +233,79 @@ export default function DepthCarousel({
 
   useEffect(() => {
     if (!autoplay || reducedMotion || count < 2) return;
-    const timer = window.setInterval(() => {
-      const root = rootRef.current;
-      if (
-        !document.hidden && !dragRef.current && root &&
-        !root.matches(':hover') && !root.contains(document.activeElement) &&
-        (loop || targetRef.current < count - 1 || onComplete)
-      ) {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let timer = 0;
+    let isVisible = false;
+    const delay = Math.max(autoplayDelay, 600);
+    const hoverAvailable = window.matchMedia('(hover: hover)').matches;
+    const clearTimer = () => {
+      window.clearTimeout(timer);
+      timer = 0;
+    };
+    const isPaused = () => (
+      document.hidden
+      || Boolean(dragRef.current)
+      || (hoverAvailable && root.matches(':hover'))
+      || root.contains(document.activeElement)
+    );
+    const scheduleNext = () => {
+      clearTimer();
+      if (!isVisible || isPaused()) return;
+
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (isPaused()) {
+          scheduleNext();
+          return;
+        }
+        if (!loop && targetRef.current === count - 1 && !onComplete) return;
         move(1);
-      }
-    }, Math.max(autoplayDelay, 600));
-    return () => window.clearInterval(timer);
-  }, [autoplay, autoplayDelay, count, loop, move, onComplete, reducedMotion]);
+        scheduleNext();
+      }, delay);
+    };
+    const observer = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(([entry]) => {
+        isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+        if (isVisible) scheduleNext();
+        else clearTimer();
+      }, { threshold: 0.25 });
+    const handleVisibilityChange = () => {
+      if (document.hidden) clearTimer();
+      else scheduleNext();
+    };
+
+    const resumeWhenIdle = () => scheduleNext();
+    const resumeAfterPointerUp = (event) => {
+      if (root.contains(event.target)) resumeWhenIdle();
+    };
+    root.addEventListener('pointerenter', clearTimer);
+    root.addEventListener('pointerleave', resumeWhenIdle);
+    root.addEventListener('pointerdown', clearTimer);
+    root.addEventListener('focusin', clearTimer);
+    root.addEventListener('focusout', resumeWhenIdle);
+    document.addEventListener('pointerup', resumeAfterPointerUp);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (observer) observer.observe(root);
+    else {
+      isVisible = true;
+      scheduleNext();
+    }
+
+    return () => {
+      clearTimer();
+      observer?.disconnect();
+      root.removeEventListener('pointerenter', clearTimer);
+      root.removeEventListener('pointerleave', resumeWhenIdle);
+      root.removeEventListener('pointerdown', clearTimer);
+      root.removeEventListener('focusin', clearTimer);
+      root.removeEventListener('focusout', resumeWhenIdle);
+      document.removeEventListener('pointerup', resumeAfterPointerUp);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [activeIndex, autoplay, autoplayDelay, count, loop, move, onComplete, reducedMotion]);
 
   function handlePointerDown(event) {
     ignoreClickRef.current = false;
@@ -336,7 +404,11 @@ export default function DepthCarousel({
                 }}
               >
                 <div className="depth-carousel__portrait">
-                  <MemberPortrait item={item} active={activeIndex === index} />
+                  <MemberPortrait
+                    item={item}
+                    active={activeIndex === index}
+                    preload={index === nextIndex}
+                  />
                 </div>
                 {hasCaption && (
                   <div className="depth-carousel__caption">

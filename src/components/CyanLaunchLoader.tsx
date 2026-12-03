@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 type CyanLaunchLoaderProps = {
+  onRevealStart?: () => void;
   onComplete?: () => void;
 };
 
@@ -10,27 +11,14 @@ const letters = "LAUNCHING".split("");
 const revealOrder = [0, 3, 6, 5, 2, 1, 7, 4, 8];
 const exitOrder = [6, 7, 5, 4, 1, 3, 2, 0, 8];
 
-export default function CyanLaunchLoader({ onComplete }: CyanLaunchLoaderProps) {
+export default function CyanLaunchLoader({
+  onRevealStart,
+  onComplete,
+}: CyanLaunchLoaderProps) {
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(false);
   const notified = useRef(false);
-
-  useLayoutEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    const root = document.documentElement;
-    const previousOverflow = root.style.overflow;
-    const previousPaddingRight = root.style.paddingRight;
-    const scrollbarWidth = window.innerWidth - root.clientWidth;
-
-    root.style.overflow = "hidden";
-    if (scrollbarWidth > 0) root.style.paddingRight = `${scrollbarWidth}px`;
-
-    return () => {
-      root.style.overflow = previousOverflow;
-      root.style.paddingRight = previousPaddingRight;
-    };
-  }, []);
+  const revealStarted = useRef(false);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -73,8 +61,16 @@ export default function CyanLaunchLoader({ onComplete }: CyanLaunchLoaderProps) 
       <div
         className="cyan-launch__panel"
         aria-hidden="true"
+        onAnimationStart={(event) => {
+          if (event.animationName === "cyan-launch-collapse" && !revealStarted.current) {
+            revealStarted.current = true;
+            onRevealStart?.();
+          }
+        }}
         onAnimationEnd={(event) => {
-          if (event.animationName === "cyan-launch-collapse") setFinished(true);
+          if (event.animationName === "cyan-launch-collapse") {
+            window.setTimeout(() => setFinished(true), 2000);
+          }
         }}
       />
       <div className="cyan-launch__boundary" aria-hidden="true" />
@@ -86,7 +82,7 @@ export default function CyanLaunchLoader({ onComplete }: CyanLaunchLoaderProps) 
               key={index}
               style={{
                 "--appear": `${420 + revealOrder.indexOf(index) * 96}ms`,
-                "--depart": `${2200 + exitOrder.indexOf(index) * 135}ms`,
+                "--depart": `${1350 + exitOrder.indexOf(index) * 90}ms`,
               } as CSSProperties}
             >
               {letter}
@@ -114,12 +110,14 @@ const styles = `
     --iris-x: 64%;
     --iris-y: 46.8%;
     position: fixed;
-    inset: 0 auto auto 0;
+    inset: 0;
     z-index: 1000;
     width: 100vw;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
     isolation: isolate;
     color: var(--white);
     font-family: "Cyan Launch Display", ui-monospace, monospace;
@@ -130,7 +128,7 @@ const styles = `
     inset: 0;
     background: var(--black);
     clip-path: circle(150vmax at var(--iris-x) var(--iris-y));
-    animation: cyan-launch-collapse 1500ms 3800ms cubic-bezier(.42, 0, .58, 1) forwards;
+    animation: cyan-launch-collapse 1300ms 2600ms cubic-bezier(.42, 0, .58, 1) forwards;
     will-change: clip-path;
   }
 
@@ -147,8 +145,8 @@ const styles = `
     pointer-events: none;
     transform: translate(-50%, -50%);
     animation:
-      cyan-launch-boundary-scale 1500ms 3800ms cubic-bezier(.42, 0, .58, 1) forwards,
-      cyan-launch-boundary-glow 1500ms 3800ms ease-in-out forwards;
+      cyan-launch-boundary-scale 1300ms 2600ms cubic-bezier(.42, 0, .58, 1) forwards,
+      cyan-launch-boundary-glow 1300ms 2600ms ease-in-out forwards;
     will-change: transform, opacity;
   }
 
@@ -182,7 +180,7 @@ const styles = `
     justify-self: end;
     opacity: 0;
     animation: cyan-launch-in 190ms 480ms ease-out forwards,
-    cyan-launch-out 490ms 2500ms ease-in forwards;
+    cyan-launch-out 380ms 1850ms ease-in forwards;
   }
 
   .cyan-launch__mark {
@@ -194,7 +192,7 @@ const styles = `
     height: .68em;
     opacity: 0;
     animation: cyan-launch-in 460ms 610ms ease-out forwards,
-      cyan-launch-out 600ms 4700ms ease-in forwards;
+      cyan-launch-out 500ms 3250ms ease-in forwards;
   }
 
   .cyan-launch__mark::before {

@@ -77,6 +77,15 @@ html[data-scrolling="true"] {
   scrollbar-color: #84D3E8 transparent;
 }
 
+html[data-loader-active="true"] {
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+
+html[data-loader-active="true"]::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -100,6 +109,13 @@ html[data-scrolling="true"] {
 
 .hero-display > span + span {
   margin-top: 0.1em;
+}
+
+@media (min-width: 641px) {
+  .hero-display > span {
+    position: relative;
+    top: -25px;
+  }
 }
 
 .discover-button {

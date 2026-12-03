@@ -24,6 +24,7 @@ const FIRST_VISIBLE_PROGRESS = 0.25;
 const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_REACHED_TOLERANCE_PX = 2;
 const MIN_MOBILE_PARTICLE_DENSITY = 0.5;
+const MAX_DESKTOP_PARTICLE_COUNT = 50_000;
 const CENTER_GESTURE_QUIET_MS = 240;
 const MORPH_DURATION_MS = 4300;
 const LOGO_REVEAL_DURATION_MS = 420;
@@ -100,6 +101,18 @@ function buildParticles(image: HTMLImageElement, density = 1): Float32Array {
   return new Float32Array(points);
 }
 
+function capParticleCount(points: Float32Array, maxCount: number): Float32Array {
+  const particleCount = points.length / STRIDE;
+  if (particleCount <= maxCount) return points;
+
+  const cappedPoints = new Float32Array(maxCount * STRIDE);
+  for (let i = 0; i < maxCount; i++) {
+    const sourceOffset = Math.floor(i * particleCount / maxCount) * STRIDE;
+    cappedPoints.set(points.subarray(sourceOffset, sourceOffset + STRIDE), i * STRIDE);
+  }
+  return cappedPoints;
+}
+
 const vertexSource = `
   attribute vec2 aLogo;
   attribute vec4 aColor;
@@ -164,7 +177,7 @@ const vertexSource = `
     float twinkle = 0.83 + 0.17 * sin(uTime * (0.95 + seed * 2.0) + phase);
     float dustSize = (0.82 + seed * 1.43 + spark * (1.6 + foreground * 2.9))
       * 0.78 * uDpr * perspective;
-    float logoSize = max(0.9, uScale * 4.6 / 794.0);
+    float logoSize = max(0.9, uScale * 5.0 / 794.0);
     float arrivalSpeed = 4.0 * arrive * (1.0 - arrive);
     float sparkScale = 1.0 + spark * (energy * 2.2 + arrivalSpeed * 1.5);
     vSize = mix(dustSize, logoSize, settled);
@@ -279,7 +292,7 @@ function createCanvasRenderer(
   if (!context) throw new Error('Canvas 2D particle rendering is unavailable.');
 
   const particles: CanvasParticle[] = [];
-  for (let i = 0; i < points.length; i += STRIDE * 8) {
+  for (let i = 0; i < points.length; i += STRIDE * 4) {
     particles.push({
       u: points[i],
       v: points[i + 1],
@@ -669,7 +682,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       if (phaseRef.current === 'morphing') {
         const amount = clamp((now - morphStartedAt) / MORPH_DURATION_MS);
-        progressRef.current = mix(FIRST_VISIBLE_PROGRESS, 1, amount);
+        const easedAmount = amount * amount * (3 - 2 * amount);
+        progressRef.current = mix(FIRST_VISIBLE_PROGRESS, 1, easedAmount);
         if (amount >= 1) {
           progressRef.current = 1;
           holdStartedAt = now;
@@ -748,9 +762,12 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         )
         : 1;
       const points = buildParticles(settledImage, density);
-      scene.dataset.particleCount = String(points.length / STRIDE);
+      const displayPoints = stage.clientWidth > 640
+        ? capParticleCount(points, MAX_DESKTOP_PARTICLE_COUNT)
+        : points;
+      scene.dataset.particleCount = String(displayPoints.length / STRIDE);
       try {
-        draw = createWebGLRenderer(webglCanvas, points);
+        draw = createWebGLRenderer(webglCanvas, displayPoints);
       } catch (error) {
         console.warn('WebGL particle initialization failed; using Canvas 2D.', error);
       }
@@ -764,7 +781,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           console.error('WebGL particle context was lost; switching to Canvas 2D.');
           try {
             renderer = 'canvas2d';
-            draw = createCanvasRenderer(fallbackCanvas, points);
+            draw = createCanvasRenderer(fallbackCanvas, displayPoints);
             webglCanvas.style.display = 'none';
             fallbackCanvas.style.display = 'block';
             resize();
@@ -774,7 +791,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         }, { once: true });
       } else {
         renderer = 'canvas2d';
-        draw = createCanvasRenderer(fallbackCanvas, points);
+        draw = createCanvasRenderer(fallbackCanvas, displayPoints);
         webglCanvas.style.display = 'none';
         fallbackCanvas.style.display = 'block';
       }
