@@ -1628,6 +1628,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 
   .hero-display > span {
     transform: translateY(0);
+    top: 0;
   }
 
   .particle-hero-inner > .hero-display {
@@ -1635,7 +1636,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   }
 
   .particle-hero-inner > div:last-child {
-    margin-top: clamp(1rem, 4vh, 1.5rem);
+    margin-top: calc(clamp(1rem, 4vh, 1.5rem) + 25px);
   }
 
   .particle-hero-inner .hero-description {
