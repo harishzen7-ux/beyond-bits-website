@@ -72,13 +72,17 @@ export default function CyanLaunchLoader({
         className="cyan-launch__panel"
         aria-hidden="true"
         onAnimationStart={(event) => {
-          if (event.animationName === "cyan-launch-collapse" && !revealStarted.current) {
+          const revealAnimation = event.animationName === "cyan-launch-collapse"
+            || event.animationName === "cyan-launch-phone-fade";
+          if (revealAnimation && !revealStarted.current) {
             revealStarted.current = true;
             onRevealStart?.();
           }
         }}
         onAnimationEnd={(event) => {
-          if (event.animationName !== "cyan-launch-collapse" || collapseFinished.current) return;
+          const revealAnimation = event.animationName === "cyan-launch-collapse"
+            || event.animationName === "cyan-launch-phone-fade";
+          if (!revealAnimation || collapseFinished.current) return;
           collapseFinished.current = true;
           completionTimer.current = window.setTimeout(() => {
             completionTimer.current = null;
@@ -255,6 +259,33 @@ const styles = `
 
   @media (max-width: 540px) {
     .cyan-launch__row { inset-inline: 4%; grid-template-columns: 60% 12% 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .cyan-launch__panel {
+      clip-path: none;
+      animation: cyan-launch-phone-fade 260ms 2600ms ease-out forwards;
+      will-change: opacity;
+    }
+
+    .cyan-launch__row {
+      animation: cyan-launch-phone-content-exit 180ms 2600ms ease-out forwards;
+    }
+
+    .cyan-launch__boundary {
+      display: none;
+      animation: none;
+    }
+
+    @keyframes cyan-launch-phone-fade {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+
+    @keyframes cyan-launch-phone-content-exit {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

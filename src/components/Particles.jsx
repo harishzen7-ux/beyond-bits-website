@@ -718,7 +718,7 @@ const Particles = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
-      const mobileFrameInterval = view.width <= 640 ? 1000 / 30 : 0;
+      const mobileFrameInterval = view.width <= 640 ? 1000 / 60 : 0;
       if (mobileFrameInterval > 0 && last && now - last < mobileFrameInterval) {
         raf = requestAnimationFrame(frame);
         return;

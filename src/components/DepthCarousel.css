@@ -248,7 +248,14 @@
   }
 }
 
+@media (max-width: 640px) {
+  .depth-carousel__card {
+    transition: transform 40ms linear, opacity 100ms ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .depth-carousel__card,
   .depth-carousel__dot::before {
     transition: none;
   }

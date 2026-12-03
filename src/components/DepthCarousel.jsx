@@ -89,9 +89,9 @@ export default function DepthCarousel({
     : activeIndex;
 
   const draw = useCallback((position) => {
-    const mobile = rootRef.current && rootRef.current.clientWidth < 640;
-    const blurStep = mobile ? 4 : 6;
-    const maxBlur = mobile ? Math.min(blur, 8) : blur;
+    const mobile = rootRef.current && rootRef.current.clientWidth <= 640;
+    const blurStep = mobile ? 0 : 6;
+    const maxBlur = mobile ? 0 : blur;
     cardsRef.current.slice(0, count).forEach((card, index) => {
       if (!card) return;
       let distance = index - position;
@@ -107,9 +107,11 @@ export default function DepthCarousel({
       const y = -Math.min(rear, rearCards + 1) * 2;
       const z = -depth * rear;
       const rotation = direction * tilt * clamp(rear, 0, 1);
-      const visibility = forward < 0
-        ? clamp(1 + forward / NEAR_SIDE, 0, 1)
-        : clamp(1 - (rear - rearCards), 0, 1);
+      const visibility = mobile
+        ? clamp(1 - Math.abs(distance), 0, 1)
+        : forward < 0
+          ? clamp(1 + forward / NEAR_SIDE, 0, 1)
+          : clamp(1 - (rear - rearCards), 0, 1);
       const wrapFade = loop && rear > count - 1
         ? clamp((count - NEAR_SIDE - rear) / (1 - NEAR_SIDE), 0, 1)
         : 1;
@@ -191,14 +193,25 @@ export default function DepthCarousel({
       draw(index);
     };
 
-    if (!reducedMotion && duration > 0 && Math.abs(delta) > 0.001) {
+    const mobile = rootRef.current && rootRef.current.clientWidth <= 640;
+    const transitionDuration = mobile ? Math.min(duration, 420) : duration;
+    if (!reducedMotion && transitionDuration > 0 && Math.abs(delta) > 0.001) {
       const start = positionRef.current;
       const startedAt = performance.now();
+      const frameInterval = mobile ? 1000 / 30 : 0;
+      let lastDrawAt = startedAt - frameInterval;
       const animate = (now) => {
-        const progress = clamp((now - startedAt) / duration, 0, 1);
-        const easedProgress = progress < 0.5
-          ? 16 * progress * progress * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 5) / 2;
+        const progress = clamp((now - startedAt) / transitionDuration, 0, 1);
+        if (frameInterval > 0 && progress < 1 && now - lastDrawAt < frameInterval) {
+          tweenRef.current = window.requestAnimationFrame(animate);
+          return;
+        }
+        lastDrawAt = now;
+        const easedProgress = mobile
+          ? progress * progress * (3 - 2 * progress)
+          : progress < 0.5
+            ? 16 * progress * progress * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 5) / 2;
         positionRef.current = start + (destination - start) * easedProgress;
         draw(positionRef.current);
         if (progress < 1) {

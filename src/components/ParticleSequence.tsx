@@ -24,6 +24,7 @@ const FIRST_VISIBLE_PROGRESS = 0.25;
 const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_REACHED_TOLERANCE_PX = 2;
 const MIN_MOBILE_PARTICLE_DENSITY = 0.5;
+const MAX_MOBILE_PARTICLE_COUNT = 30_000;
 const MAX_DESKTOP_PARTICLE_COUNT = 50_000;
 const PHONE_CLOUD_PARTICLE_CUTOFF = 0.75;
 const CENTER_GESTURE_QUIET_MS = 240;
@@ -661,7 +662,10 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       const width = Math.max(1, stage.clientWidth || window.innerWidth);
       const height = Math.max(1, stage.clientHeight || window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, width <= 640 ? 1.5 : 2);
+      const devicePixelRatio = window.devicePixelRatio || 1;
+      dpr = width <= 640
+        ? Math.min(Math.max(devicePixelRatio, 1), 2)
+        : Math.min(devicePixelRatio, 2);
       for (const canvas of [webglCanvas, fallbackCanvas]) {
         canvas.width = Math.max(1, Math.round(width * dpr));
         canvas.height = Math.max(1, Math.round(height * dpr));
@@ -697,7 +701,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       if (!active || phaseRef.current === 'docked') return;
       frame = 0;
       if (document.hidden || !stageVisible) return;
-      const mobileFrameInterval = stage.clientWidth <= 640 ? 1000 / 30 : 0;
+      const mobileFrameInterval = stage.clientWidth <= 640 ? 1000 / 60 : 0;
       if (mobileFrameInterval > 0 && lastRenderTime && now - lastRenderTime < mobileFrameInterval) {
         frame = window.requestAnimationFrame(render);
         return;
@@ -817,7 +821,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const points = buildParticles(settledImage, density);
       const displayPoints = stage.clientWidth > 640
         ? capParticleCount(points, MAX_DESKTOP_PARTICLE_COUNT)
-        : points;
+        : capParticleCount(points, MAX_MOBILE_PARTICLE_COUNT);
       scene.dataset.particleCount = String(displayPoints.length / STRIDE);
       try {
         draw = createWebGLRenderer(webglCanvas, displayPoints);
