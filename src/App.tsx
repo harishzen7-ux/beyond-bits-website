@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layout } from './components/Layout';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
@@ -11,6 +11,27 @@ export const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [introDocked, setIntroDocked] = useState(false);
   usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
+
+  useEffect(() => {
+    const root = document.documentElement;
+    let hideTimer: number | undefined;
+
+    const handleScroll = () => {
+      root.dataset.scrolling = 'true';
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        delete root.dataset.scrolling;
+        hideTimer = undefined;
+      }, 800);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.clearTimeout(hideTimer);
+      delete root.dataset.scrolling;
+    };
+  }, []);
 
   const handleLaunchComplete = () => {
     if (window.location.hash) {

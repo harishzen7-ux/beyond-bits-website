@@ -48,7 +48,7 @@ export default function DepthCarousel({
   perspective = 1400,
   visibleCards = 4,
   falloff = 0.19,
-  blur = 5,
+  blur = 12,
   duration = 700,
   autoplay = false,
   autoplayDelay = 3200,
@@ -84,7 +84,7 @@ export default function DepthCarousel({
   const activeIndex = clamp(active, 0, Math.max(0, count - 1));
 
   const draw = useCallback((position) => {
-    const blurStep = rootRef.current && rootRef.current.clientWidth < 640 ? 0.65 : 1.45;
+    const blurStep = rootRef.current && rootRef.current.clientWidth < 640 ? 5 : 6;
     cardsRef.current.slice(0, count).forEach((card, index) => {
       if (!card) return;
       let distance = index - position;
@@ -108,15 +108,14 @@ export default function DepthCarousel({
         : 1;
       const opacity = visibility * wrapFade;
       const scale = scaleRef.current;
-      const portraitBlur = distance > 0
+      const cardBlur = distance > 0
         ? Math.min(blur, distance * blurStep) * scale
         : 0;
 
       card.style.transform =
         `translate(-50%, -50%) translate3d(${x * scale}px, ${y * scale}px, ${z * scale}px) rotateY(${rotation}deg) scale(${scale})`;
       card.style.opacity = String(opacity);
-      card.style.filter = 'none';
-      card.style.setProperty('--dc-portrait-blur', `${portraitBlur}px`);
+      card.style.filter = cardBlur > 0 ? `blur(${cardBlur}px)` : 'none';
       card.style.zIndex = String(1000 - Math.round(distance * 100));
       card.style.pointerEvents = opacity > 0.2 && forward === 0 ? 'auto' : 'none';
       card.style.setProperty('--dc-tint-opacity', String(clamp(rear * falloff * 0.55, 0, 0.42)));

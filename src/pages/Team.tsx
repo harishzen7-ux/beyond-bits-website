@@ -27,13 +27,14 @@ export const Team: React.FC = () => {
   };
   const studentGroups = [
     { title: 'EXECUTIVES', members: students.slice(0, 8) },
-    { title: 'CO-EXECUTIVES', members: students.slice(8) },
+    { title: 'ENTANGLERS', members: students.slice(8) },
   ].filter((group) => group.members.length > 0);
   const [activeGroupIndex, setActiveGroupIndex] = React.useState(0);
   const [initialSlide, setInitialSlide] = React.useState(0);
   const [groupMenuOpen, setGroupMenuOpen] = React.useState(false);
   const [studentSectionCentered, setStudentSectionCentered] = React.useState(false);
   const studentSectionRef = React.useRef<HTMLElement>(null);
+  const groupTriggerRef = React.useRef<HTMLButtonElement>(null);
   const activeGroup = studentGroups[activeGroupIndex];
   const otherGroup = studentGroups.find((_, index) => index !== activeGroupIndex);
 
@@ -159,6 +160,11 @@ export const Team: React.FC = () => {
                 <div className="vision-horizon team-divider" aria-hidden="true" />
                 <div
                   className="student-team-group__switcher"
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape') return;
+                    setGroupMenuOpen(false);
+                    groupTriggerRef.current?.focus();
+                  }}
                   onMouseEnter={() => setGroupMenuOpen(true)}
                   onMouseLeave={() => setGroupMenuOpen(false)}
                   onFocus={() => setGroupMenuOpen(true)}
@@ -173,6 +179,7 @@ export const Team: React.FC = () => {
                     className="font-headline text-title-lg text-on-surface"
                   >
                     <button
+                      ref={groupTriggerRef}
                       type="button"
                       className="student-team-group__trigger"
                       aria-expanded={groupMenuOpen}
@@ -189,6 +196,7 @@ export const Team: React.FC = () => {
                     <div
                       id="student-team-group-menu"
                       className="student-team-group__menu"
+                      role="group"
                       aria-label="Switch student team group"
                     >
                       <button

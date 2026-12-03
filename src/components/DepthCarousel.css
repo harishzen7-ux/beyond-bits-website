@@ -76,10 +76,6 @@
   pointer-events: none;
 }
 
-.depth-carousel__portrait > * {
-  filter: blur(var(--dc-portrait-blur, 0px));
-}
-
 .depth-carousel__card--profile .depth-carousel__portrait {
   border: 1px solid rgba(174, 230, 251, 0.12);
   border-radius: 14px;

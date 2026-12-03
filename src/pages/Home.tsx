@@ -51,8 +51,8 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
   const readingSectionRef = useRef<HTMLElement>(null);
   const questionParagraphRef = useRef<HTMLParagraphElement>(null);
   const questionRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const readingProgressRef = useRef<HTMLSpanElement>(null);
   const [focusedQuestion, setFocusedQuestion] = useState(-1);
-  const [readingProgress, setReadingProgress] = useState(0);
 
   useEffect(() => {
     const section = readingSectionRef.current;
@@ -95,7 +95,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
         const bounds = section.getBoundingClientRect();
         const scrollRange = Math.max(1, section.offsetHeight + window.innerHeight);
         const progress = clampProgress((window.innerHeight - bounds.top) / scrollRange);
-        setReadingProgress(progress);
+        readingProgressRef.current?.style.setProperty('transform', `scaleY(${progress})`);
 
         const questions = questionParagraphRef.current;
         if (!questions) return;
@@ -203,8 +203,8 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
             <div className="known-reading-layout">
               <div className="known-progress-track hidden lg:block" aria-hidden="true">
                 <span
+                  ref={readingProgressRef}
                   className="known-progress-fill"
-                  style={{ transform: `scaleY(${readingProgress})` }}
                 />
               </div>
 

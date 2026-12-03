@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface HeaderProps {
   introDocked: boolean;
@@ -6,12 +6,26 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navItems = [
     { name: 'Home', path: '#home' },
     { name: 'Inside BNB', path: '#inside-bnb' },
     { name: 'Vision & Mission', path: '#vision-mission' },
     { name: 'Team', path: '#team' },
   ];
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setIsMenuOpen(false);
+      menuToggleRef.current?.focus();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
 
   return (
     <>
@@ -43,6 +57,7 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
           </a>
 
           <button
+            ref={menuToggleRef}
             type="button"
             className="site-menu-toggle"
             aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -65,7 +80,7 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
                 key={item.path}
                 href={item.path}
                 className="nav-link inline-flex items-center min-h-[44px] px-sm text-on-surface-muted hover:text-on-surface active:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-                onClick={() => window.setTimeout(() => setIsMenuOpen(false), 0)}
+                onClick={() => setIsMenuOpen(false)}
               >
                 <span className="font-label text-body-sm">{item.name}</span>
               </a>
