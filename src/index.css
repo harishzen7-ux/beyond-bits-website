@@ -258,7 +258,8 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   width: 100%;
   max-width: none;
   margin-inline: auto;
-  padding-inline: clamp(1.5rem, 4vw, 4.5rem);
+  padding-left: max(clamp(1.5rem, 4vw, 4.5rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1.5rem, 4vw, 4.5rem), env(safe-area-inset-right, 0px));
 }
 
 @media (max-width: 640px) {
@@ -290,7 +291,8 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   }
 
   .fluid-container {
-    padding-inline: clamp(1.25rem, 6vw, 1.5rem);
+    padding-left: max(clamp(1.25rem, 6vw, 1.5rem), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(1.25rem, 6vw, 1.5rem), env(safe-area-inset-right, 0px));
   }
 
   .text-headline-lg-mobile {
@@ -1584,6 +1586,8 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   z-index: 31;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   pointer-events: none;
 }
 
@@ -1607,6 +1611,8 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 
 .particle-hero-inner {
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   border-bottom: 1px solid var(--bnb-divider);
   pointer-events: auto;
 }
@@ -1663,6 +1669,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     top: 50px;
   }
 
+  .particle-hero-inner {
+    padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
+  }
+
   .hero-meta {
     font-size: 0.9375rem;
   }
@@ -1694,10 +1704,11 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   .particle-hero-content {
     min-height: 110vh;
     min-height: 110svh;
+    min-height: 110dvh;
   }
 }
 
-@media (max-width: 640px), (max-width: 1024px) and (pointer: coarse) {
+@media (max-width: 640px), (max-width: 1024px) and (any-pointer: coarse) {
   .particle-intro[data-phase="docked"] .particle-hero-inner {
     min-height: 0;
   }
@@ -1737,7 +1748,7 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 
 .bnb-footer__inner {
   padding-top: clamp(4.5rem, 9vw, 8rem);
-  padding-bottom: 2rem;
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
 }
 
 .bnb-footer__columns {
@@ -2013,7 +2024,8 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   }
 
   .bnb-footer__inner {
-    padding-block: 2.5rem 1.5rem;
+    padding-top: 2.5rem;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
   }
 
   .bnb-footer__columns {
@@ -2049,8 +2061,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 }
 
 .site-header {
+  padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid rgba(132, 211, 232, 0.12);
   background-color: rgba(0, 0, 0, 0.92);
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
 
@@ -2148,7 +2162,10 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     align-items: stretch;
     flex-direction: column;
     gap: 0;
-    padding: 0.5rem clamp(1.25rem, 6vw, 1.5rem) 1rem;
+    padding-top: 0.5rem;
+    padding-right: max(clamp(1.25rem, 6vw, 1.5rem), env(safe-area-inset-right, 0px));
+    padding-bottom: 1rem;
+    padding-left: max(clamp(1.25rem, 6vw, 1.5rem), env(safe-area-inset-left, 0px));
     border: 0;
     border-bottom: 1px solid rgba(235, 246, 255, 0.2);
     border-radius: 0 0 1rem 1rem;

@@ -462,7 +462,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const getDockedHeight = () => {
       const hero = scene.querySelector<HTMLElement>('.particle-hero-inner');
       const compactTouchLayout = window.matchMedia(
-        '(max-width: 640px), (max-width: 1024px) and (pointer: coarse)',
+        '(max-width: 640px), (max-width: 1024px) and (any-pointer: coarse)',
       ).matches;
       if (compactTouchLayout && hero?.lastElementChild) {
         const contentBottom = hero.lastElementChild.getBoundingClientRect().bottom;
@@ -679,12 +679,16 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const width = Math.max(1, stage.clientWidth || window.innerWidth);
       const height = Math.max(1, stage.clientHeight || window.innerHeight);
       const devicePixelRatio = window.devicePixelRatio || 1;
-      dpr = width <= 640
-        ? Math.min(Math.max(devicePixelRatio, 1), 2)
+      const touchOptimized = width <= 640
+        || (width <= 1024 && window.matchMedia('(any-pointer: coarse)').matches);
+      dpr = touchOptimized
+        ? Math.min(Math.max(devicePixelRatio, 1), 1.5)
         : Math.min(devicePixelRatio, 2);
+      const canvasWidth = Math.max(1, Math.round(width * dpr));
+      const canvasHeight = Math.max(1, Math.round(height * dpr));
       for (const canvas of [webglCanvas, fallbackCanvas]) {
-        canvas.width = Math.max(1, Math.round(width * dpr));
-        canvas.height = Math.max(1, Math.round(height * dpr));
+        if (canvas.width !== canvasWidth) canvas.width = canvasWidth;
+        if (canvas.height !== canvasHeight) canvas.height = canvasHeight;
       }
       markScale = Math.min(width * 0.42, height * 0.65, 510) * dpr;
       logoFlight.style.width = `${2 * markScale / dpr}px`;
@@ -834,17 +838,20 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       if (!active || reducedMotionRef.current || phaseRef.current === 'docked') return;
 
       const viewportArea = stage.clientWidth * stage.clientHeight;
-      const density = stage.clientWidth <= 640
+      const touchOptimized = stage.clientWidth <= 640
+        || (stage.clientWidth <= 1024 && window.matchMedia('(any-pointer: coarse)').matches);
+      const density = touchOptimized
         ? Math.max(
           MIN_MOBILE_PARTICLE_DENSITY,
           Math.min(1, viewportArea / (1280 * 900)),
         )
         : 1;
-      const mobile = stage.clientWidth <= 640;
+      const mobile = touchOptimized;
       const points = buildParticles(settledImage, density);
-      const displayPoints = stage.clientWidth > 640
-        ? capParticleCount(points, MAX_DESKTOP_PARTICLE_COUNT)
-        : capParticleCount(points, MAX_MOBILE_PARTICLE_COUNT);
+      const displayPoints = capParticleCount(
+        points,
+        touchOptimized ? MAX_MOBILE_PARTICLE_COUNT : MAX_DESKTOP_PARTICLE_COUNT,
+      );
       scene.dataset.particleCount = String(displayPoints.length / STRIDE);
       try {
         draw = createWebGLRenderer(webglCanvas, displayPoints);
@@ -892,6 +899,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     motionPreference.addEventListener('change', handleMotionPreferenceChange);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
+    const stageResizeObserver = new ResizeObserver(resize);
+    stageResizeObserver.observe(stage);
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
     window.addEventListener('keydown', handleKeyDown, true);
     window.addEventListener('touchstart', handleTouchStart, { passive: true, capture: true });
@@ -907,6 +916,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       active = false;
       if (frame) window.cancelAnimationFrame(frame);
       visibilityObserver?.disconnect();
+      stageResizeObserver.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       motionPreference.removeEventListener('change', handleMotionPreferenceChange);
       if (centerScrollFrameRef.current !== null) {
