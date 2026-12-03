@@ -89,7 +89,9 @@ export default function DepthCarousel({
     : activeIndex;
 
   const draw = useCallback((position) => {
-    const blurStep = rootRef.current && rootRef.current.clientWidth < 640 ? 5 : 6;
+    const mobile = rootRef.current && rootRef.current.clientWidth < 640;
+    const blurStep = mobile ? 4 : 6;
+    const maxBlur = mobile ? Math.min(blur, 8) : blur;
     cardsRef.current.slice(0, count).forEach((card, index) => {
       if (!card) return;
       let distance = index - position;
@@ -114,7 +116,7 @@ export default function DepthCarousel({
       const opacity = visibility * wrapFade;
       const scale = scaleRef.current;
       const cardBlur = distance > 0
-        ? Math.min(blur, distance * blurStep) * scale
+        ? Math.min(maxBlur, distance * blurStep) * scale
         : 0;
 
       card.style.transform =

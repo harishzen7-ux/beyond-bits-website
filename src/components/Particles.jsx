@@ -718,6 +718,11 @@ const Particles = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
+      const mobileFrameInterval = view.width <= 640 ? 1000 / 30 : 0;
+      if (mobileFrameInterval > 0 && last && now - last < mobileFrameInterval) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const s = settingsRef.current;
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
@@ -762,7 +767,10 @@ const Particles = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(
+        s.dpr || window.devicePixelRatio || 1,
+        width <= 640 ? 1.5 : 2,
+      );
       view.width = width;
       view.height = height;
       canvas.width = Math.max(1, Math.round(width * ratio));

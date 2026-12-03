@@ -396,7 +396,10 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     let markScale = 1;
     let clock = 0;
     let previousTime = 0;
+    let lastRenderTime = 0;
     let frame = 0;
+    let stageVisible = true;
+    let rendererReady = false;
     let draw: DrawFrame | null = null;
     let renderer: 'webgl' | 'canvas2d' = 'webgl';
     let morphStartedAt = 0;
@@ -658,7 +661,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       const width = Math.max(1, stage.clientWidth || window.innerWidth);
       const height = Math.max(1, stage.clientHeight || window.innerHeight);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, width <= 640 ? 1.5 : 2);
       for (const canvas of [webglCanvas, fallbackCanvas]) {
         canvas.width = Math.max(1, Math.round(width * dpr));
         canvas.height = Math.max(1, Math.round(height * dpr));
@@ -693,6 +696,13 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const render = (now: number) => {
       if (!active || phaseRef.current === 'docked') return;
       frame = 0;
+      if (document.hidden || !stageVisible) return;
+      const mobileFrameInterval = stage.clientWidth <= 640 ? 1000 / 30 : 0;
+      if (mobileFrameInterval > 0 && lastRenderTime && now - lastRenderTime < mobileFrameInterval) {
+        frame = window.requestAnimationFrame(render);
+        return;
+      }
+      lastRenderTime = now;
       const dt = previousTime ? Math.min(0.05, (now - previousTime) / 1000) : 1 / 60;
       previousTime = now;
       clock += dt;
@@ -767,6 +777,31 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       frame = window.requestAnimationFrame(render);
     };
 
+    const handleVisibilityChange = () => {
+      previousTime = 0;
+      lastRenderTime = 0;
+      if (document.hidden) {
+        if (frame) window.cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (stageVisible && rendererReady && phaseRef.current !== 'docked' && !frame) {
+        frame = window.requestAnimationFrame(render);
+      }
+    };
+    const visibilityObserver = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(([entry]) => {
+        stageVisible = entry.isIntersecting;
+        if (!stageVisible) {
+          if (frame) window.cancelAnimationFrame(frame);
+          frame = 0;
+          previousTime = 0;
+          lastRenderTime = 0;
+        } else if (!document.hidden && rendererReady && phaseRef.current !== 'docked' && !frame) {
+          frame = window.requestAnimationFrame(render);
+        }
+      });
+    visibilityObserver?.observe(stage);
+
     const init = async () => {
       const settledImage = await loadImage('/bnb-particle-logo.png');
       if (!active) return;
@@ -822,9 +857,11 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         webglCanvas.style.display = 'none';
         fallbackCanvas.style.display = 'none';
       }
-      frame = window.requestAnimationFrame(render);
+      rendererReady = true;
+      if (stageVisible && !document.hidden) frame = window.requestAnimationFrame(render);
     };
 
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
@@ -841,6 +878,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     return () => {
       active = false;
       if (frame) window.cancelAnimationFrame(frame);
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (centerScrollFrameRef.current !== null) {
         window.cancelAnimationFrame(centerScrollFrameRef.current);
       }
