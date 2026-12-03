@@ -25,6 +25,7 @@ const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_REACHED_TOLERANCE_PX = 2;
 const MIN_MOBILE_PARTICLE_DENSITY = 0.5;
 const MAX_DESKTOP_PARTICLE_COUNT = 50_000;
+const PHONE_CLOUD_PARTICLE_CUTOFF = 0.75;
 const CENTER_GESTURE_QUIET_MS = 240;
 const MORPH_DURATION_MS = 4300;
 const LOGO_REVEAL_DURATION_MS = 420;
@@ -177,7 +178,9 @@ const vertexSource = `
     float twinkle = 0.83 + 0.17 * sin(uTime * (0.95 + seed * 2.0) + phase);
     float dustSize = (0.82 + seed * 1.43 + spark * (1.6 + foreground * 2.9))
       * 0.78 * uDpr * perspective;
-    float logoSize = max(0.9, uScale * 5.0 / 794.0);
+    float mobileLogoBoost = 1.0
+      + (1.0 - smoothstep(480.0, 640.0, uViewport.x / uDpr)) * 0.35;
+    float logoSize = max(0.9, uScale * 5.0 / 794.0 * mobileLogoBoost);
     float arrivalSpeed = 4.0 * arrive * (1.0 - arrive);
     float sparkScale = 1.0 + spark * (energy * 2.2 + arrivalSpeed * 1.5);
     vSize = mix(dustSize, logoSize, settled);
@@ -190,6 +193,13 @@ const vertexSource = `
     dustColor = mix(dustColor, vec3(0.86, 0.95, 1.0), spark * 0.78);
     float dustAlpha = (0.31 + light * 0.54 + spark * 0.35) * twinkle * 0.72;
     dustAlpha *= 1.0 - energy * (0.16 + 0.21 * aSeed.y);
+    float phoneView = 1.0 - smoothstep(480.0, 640.0, uViewport.x / uDpr);
+    float cloudParticleVisibility = mix(
+      1.0,
+      step(${PHONE_CLOUD_PARTICLE_CUTOFF}, seed),
+      phoneView
+    );
+    dustAlpha *= cloudParticleVisibility;
     float sweep = mix(-1.45, 1.45, smoothstep(0.75, 0.99, uProgress));
     float gleam = (1.0 - smoothstep(0.02, 0.22, abs(aLogo.x + aLogo.y * 0.36 - sweep)))
       * settled * (1.0 - smoothstep(0.94, 1.0, uProgress)) * smoothstep(0.75, 0.81, uProgress);
@@ -287,12 +297,14 @@ function createWebGLRenderer(canvas: HTMLCanvasElement, points: Float32Array): D
 function createCanvasRenderer(
   canvas: HTMLCanvasElement,
   points: Float32Array,
+  mobile = false,
 ): DrawFrame {
   const context = canvas.getContext('2d', { alpha: true });
   if (!context) throw new Error('Canvas 2D particle rendering is unavailable.');
 
   const particles: CanvasParticle[] = [];
-  for (let i = 0; i < points.length; i += STRIDE * 4) {
+  const sampleStride = mobile ? 3 : 4;
+  for (let i = 0; i < points.length; i += STRIDE * sampleStride) {
     particles.push({
       u: points[i],
       v: points[i + 1],
@@ -315,6 +327,7 @@ function createCanvasRenderer(
       const release = ease(releaseAt, releaseAt + 0.28, progress);
       const arriveAt = 0.45 + (1 - particle.seed) * 0.14 + particle.u * 0.065;
       const arrive = ease(arriveAt, arriveAt + 0.31, progress);
+      const settled = ease(0.55, 1, arrive);
       const wave = particle.x * 3.4 + particle.z * 3.1 + release * 2.1;
       const curl = release * (0.51 + particle.seed * 0.5);
       const bend = 2 * arrive * (1 - arrive);
@@ -327,9 +340,13 @@ function createCanvasRenderer(
         + release * Math.sin(wave) * 0.4;
       const x = (mix(airX, particle.u, arrive) + bend * particle.z * 0.77) * depth;
       const y = (mix(airY, particle.v, arrive) - bend * particle.x * 0.68) * depth;
-      const size = dpr * (particle.seed > 0.955 ? 2.5 : 1.15) * 0.78 * depth;
+      const size = dpr * (particle.seed > 0.955 ? 2.5 : 1.15) * 0.78 * depth
+        * (mobile ? 1 + 0.35 * arrive : 1);
       context.fillStyle = arrive > 0.62 ? particle.color : (particle.z > 0.12 ? '#72bbff' : '#2866d9');
-      context.globalAlpha = (0.22 + particle.seed * 0.58) * 0.72;
+      const cloudVisibility = !mobile || particle.seed >= PHONE_CLOUD_PARTICLE_CUTOFF
+        ? 1
+        : settled;
+      context.globalAlpha = (0.22 + particle.seed * 0.58) * 0.72 * cloudVisibility;
       context.beginPath();
       context.arc(cx + x * scale, cy - y * scale, size / 2, 0, Math.PI * 2);
       context.fill();
@@ -761,6 +778,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           Math.min(1, viewportArea / (1280 * 900)),
         )
         : 1;
+      const mobile = stage.clientWidth <= 640;
       const points = buildParticles(settledImage, density);
       const displayPoints = stage.clientWidth > 640
         ? capParticleCount(points, MAX_DESKTOP_PARTICLE_COUNT)
@@ -781,7 +799,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           console.error('WebGL particle context was lost; switching to Canvas 2D.');
           try {
             renderer = 'canvas2d';
-            draw = createCanvasRenderer(fallbackCanvas, displayPoints);
+            draw = createCanvasRenderer(fallbackCanvas, displayPoints, mobile);
             webglCanvas.style.display = 'none';
             fallbackCanvas.style.display = 'block';
             resize();
@@ -791,7 +809,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         }, { once: true });
       } else {
         renderer = 'canvas2d';
-        draw = createCanvasRenderer(fallbackCanvas, displayPoints);
+        draw = createCanvasRenderer(fallbackCanvas, displayPoints, mobile);
         webglCanvas.style.display = 'none';
         fallbackCanvas.style.display = 'block';
       }

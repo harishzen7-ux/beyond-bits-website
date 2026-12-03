@@ -42,6 +42,8 @@
   left: var(--dc-anchor, 50%);
   display: grid;
   overflow: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
   border-radius: var(--dc-radius, 22px);
   background: #0a141f;
   box-shadow: 0 22px 46px -20px rgb(0 0 0 / 65%);

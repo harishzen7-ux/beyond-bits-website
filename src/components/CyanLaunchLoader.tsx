@@ -19,30 +19,40 @@ export default function CyanLaunchLoader({
   const [finished, setFinished] = useState(false);
   const notified = useRef(false);
   const revealStarted = useRef(false);
+  const collapseFinished = useRef(false);
+  const completionTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (preference.matches) {
-      setFinished(true);
-      return;
-    }
-
-    let frame: number;
+    let frame: number | null = null;
     const startedAt = performance.now();
+    const stopProgress = () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      frame = null;
+    };
     const updateProgress = (now: number) => {
       const fraction = Math.min(1, Math.max(0, (now - startedAt) / 1450));
       setProgress(Math.round(100 * fraction));
       if (fraction < 1) frame = window.requestAnimationFrame(updateProgress);
+      else frame = null;
     };
     const handlePreferenceChange = () => {
-      if (preference.matches) setFinished(true);
+      if (preference.matches) {
+        stopProgress();
+        setFinished(true);
+      }
     };
 
-    frame = window.requestAnimationFrame(updateProgress);
+    if (preference.matches) setFinished(true);
+    else frame = window.requestAnimationFrame(updateProgress);
     preference.addEventListener("change", handlePreferenceChange);
     return () => {
-      window.cancelAnimationFrame(frame);
+      stopProgress();
       preference.removeEventListener("change", handlePreferenceChange);
+      if (completionTimer.current !== null) {
+        window.clearTimeout(completionTimer.current);
+        completionTimer.current = null;
+      }
     };
   }, []);
 
@@ -68,9 +78,12 @@ export default function CyanLaunchLoader({
           }
         }}
         onAnimationEnd={(event) => {
-          if (event.animationName === "cyan-launch-collapse") {
-            window.setTimeout(() => setFinished(true), 2000);
-          }
+          if (event.animationName !== "cyan-launch-collapse" || collapseFinished.current) return;
+          collapseFinished.current = true;
+          completionTimer.current = window.setTimeout(() => {
+            completionTimer.current = null;
+            setFinished(true);
+          }, 2000);
         }}
       />
       <div className="cyan-launch__boundary" aria-hidden="true" />
