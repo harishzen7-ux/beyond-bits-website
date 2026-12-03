@@ -84,15 +84,16 @@ export const Team: React.FC = () => {
   return (
     <>
       {/* 1. Page Intro */}
-      <section id="team" className="scroll-mt-32 bg-background border-b border-outline-subtle">
+      <section
+        id="team"
+        aria-labelledby="team-intro-label"
+        className="scroll-mt-32 bg-background"
+      >
         <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-sm">
           <div className="vision-horizon team-divider" aria-hidden="true" />
-          <p className="font-label text-label-sm uppercase text-accent">
+          <p id="team-intro-label" className="font-label text-label-sm uppercase text-accent">
             THE PEOPLE BEHIND BNB
           </p>
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-            Our Team
-          </h2>
         </div>
       </section>
 

@@ -2061,6 +2061,14 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   }
 }
 
+#team > .fluid-container {
+  padding-bottom: 0;
+}
+
+.team-faculty-section > .fluid-container {
+  padding-top: 0;
+}
+
 .site-header {
   padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid rgba(132, 211, 232, 0.12);
