@@ -56,6 +56,35 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
 
   useEffect(() => {
     const section = readingSectionRef.current;
+    const region = section?.parentElement;
+    if (!region) return;
+
+    const sections = Array.from(region.querySelectorAll<HTMLElement>('section'));
+    sections.forEach((item) => item.classList.add('section-fade-up'));
+
+    if (typeof IntersectionObserver === 'undefined') {
+      sections.forEach((item) => item.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 },
+    );
+
+    sections.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const section = readingSectionRef.current;
     if (!section) return;
 
     const revealTargets = Array.from(

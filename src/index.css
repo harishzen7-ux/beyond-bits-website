@@ -609,6 +609,19 @@ body:not(:has(:target)) .nav-link[href="#home"] {
   transform: translateY(0);
 }
 
+.section-fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms ease-out,
+    transform 700ms ease-out;
+}
+
+.section-fade-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .known-opening {
   max-width: 56rem;
 }
@@ -685,6 +698,12 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .section-fade-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
   .known-reveal,
   .known-question,
   .known-signoff-line {
@@ -2180,5 +2199,18 @@ body:not(:has(:target)) .nav-link[href="#home"] {
 
   .student-team-group__menu {
     animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

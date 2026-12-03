@@ -392,6 +392,8 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const logoFlight = logoFlightRef.current;
     if (!scene || !stage || !cloudLayer || !webglCanvas || !fallbackCanvas || !logoFlight) return;
 
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionRef.current = motionPreference.matches;
     let active = true;
     let dpr = 1;
     let markScale = 1;
@@ -476,7 +478,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       return window.innerHeight;
     };
 
-    const dock = () => {
+    const dock = (scrollToRelease = true) => {
       if (phaseRef.current === 'docked') return;
       autoCenteringRef.current = false;
       centerReachedRef.current = false;
@@ -494,10 +496,24 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       if (logoFlight) logoFlight.dataset.flying = 'false';
       setPhase('docked');
       onDockedRef.current();
-      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'auto';
-      window.scrollTo(0, releaseHeight);
-      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+      if (scrollToRelease) {
+        const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(0, releaseHeight);
+        document.documentElement.style.scrollBehavior = previousScrollBehavior;
+      }
+    };
+
+    const handleMotionPreferenceChange = () => {
+      reducedMotionRef.current = motionPreference.matches;
+      if (!reducedMotionRef.current || phaseRef.current === 'docked') return;
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      cloudLayer.style.opacity = '0';
+      webglCanvas.style.display = 'none';
+      fallbackCanvas.style.display = 'none';
+      logoFlight.style.opacity = '0';
+      dock(false);
     };
 
     const startSequence = () => {
@@ -807,8 +823,15 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     visibilityObserver?.observe(stage);
 
     const init = async () => {
+      if (reducedMotionRef.current) {
+        cloudLayer.style.opacity = '0';
+        webglCanvas.style.display = 'none';
+        fallbackCanvas.style.display = 'none';
+        dock(false);
+        return;
+      }
       const settledImage = await loadImage('/bnb-particle-logo.png');
-      if (!active) return;
+      if (!active || reducedMotionRef.current || phaseRef.current === 'docked') return;
 
       const viewportArea = stage.clientWidth * stage.clientHeight;
       const density = stage.clientWidth <= 640
@@ -866,6 +889,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    motionPreference.addEventListener('change', handleMotionPreferenceChange);
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: false, capture: true });
@@ -884,6 +908,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       if (frame) window.cancelAnimationFrame(frame);
       visibilityObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      motionPreference.removeEventListener('change', handleMotionPreferenceChange);
       if (centerScrollFrameRef.current !== null) {
         window.cancelAnimationFrame(centerScrollFrameRef.current);
       }

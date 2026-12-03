@@ -404,7 +404,8 @@ const Particles = ({
     gl.bindVertexArray(null);
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduce = motionPreference.matches;
     const cache = new Map();
     const parse = value => {
       if (cache.has(value)) return cache.get(value);
@@ -718,6 +719,12 @@ const Particles = ({
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden) return;
+      if (reduce) {
+        state.reveal = 1;
+        render();
+        last = 0;
+        return;
+      }
       const mobileFrameInterval = view.width <= 640 ? 1000 / 60 : 0;
       if (mobileFrameInterval > 0 && last && now - last < mobileFrameInterval) {
         raf = requestAnimationFrame(frame);
@@ -760,7 +767,7 @@ const Particles = ({
     };
 
     const wake = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!reduce && !raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
     const resize = () => {
@@ -822,6 +829,25 @@ const Particles = ({
       last = 0;
       wake();
     };
+    const onMotionPreferenceChange = () => {
+      reduce = motionPreference.matches;
+      last = 0;
+      if (reduce) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        state.clock = 0;
+        state.spin = 0;
+        state.travel = 0;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        state.reveal = 1;
+        pointer.active = 0;
+        bursts.length = 0;
+        render();
+      } else {
+        wake();
+      }
+    };
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
@@ -839,6 +865,7 @@ const Particles = ({
     window.addEventListener('pointercancel', onPointerUp, { passive: true });
     document.documentElement.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibility);
+    motionPreference.addEventListener('change', onMotionPreferenceChange);
     resize();
 
     let lastDpr = settingsRef.current.dpr;
@@ -864,6 +891,7 @@ const Particles = ({
       window.removeEventListener('pointercancel', onPointerUp);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibility);
+      motionPreference.removeEventListener('change', onMotionPreferenceChange);
       gl.deleteProgram(dots.program);
       gl.deleteProgram(lines.program);
       [corners, positionBuffer, randomBuffer, colorBuffer, lineBuffer].forEach(buffer => gl.deleteBuffer(buffer));
