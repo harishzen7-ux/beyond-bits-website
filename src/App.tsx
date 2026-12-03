@@ -12,9 +12,27 @@ export const App: React.FC = () => {
   const [introDocked, setIntroDocked] = useState(false);
   usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
 
+  const handleLaunchComplete = () => {
+    if (window.location.hash) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}`,
+      );
+    }
+
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previousScrollBehavior;
+    setIntroDocked(false);
+    setIsLoading(false);
+  };
+
   return (
     <>
-      {isLoading && <CyanLaunchLoader onComplete={() => setIsLoading(false)} />}
+      {isLoading && <CyanLaunchLoader onComplete={handleLaunchComplete} />}
       <Layout introDocked={introDocked}>
         <Home
           introDocked={introDocked}

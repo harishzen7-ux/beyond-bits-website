@@ -58,7 +58,7 @@ function buildParticles(image: HTMLImageElement, density = 1): Float32Array {
     return state / 4294967296;
   };
   const points: number[] = [];
-  const grid = 1.45;
+  const grid = 1.15;
   const rows = Math.ceil(image.height / grid);
   const cols = Math.ceil(image.width / grid);
 
@@ -423,6 +423,25 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       }
     };
 
+    const getDockedHeight = () => {
+      const hero = scene.querySelector<HTMLElement>('.particle-hero-inner');
+      const compactTouchLayout = window.matchMedia(
+        '(max-width: 640px), (max-width: 1024px) and (pointer: coarse)',
+      ).matches;
+      if (compactTouchLayout && hero?.lastElementChild) {
+        const contentBottom = hero.lastElementChild.getBoundingClientRect().bottom;
+        const heroTop = hero.getBoundingClientRect().top;
+        const heroStyle = window.getComputedStyle(hero);
+        const bottomSpacing = parseFloat(heroStyle.paddingBottom)
+          + parseFloat(heroStyle.borderBottomWidth);
+        return Math.ceil(contentBottom - heroTop + bottomSpacing);
+      }
+      if (window.matchMedia('(max-width: 1024px)').matches && hero) {
+        return Math.ceil(hero.getBoundingClientRect().height);
+      }
+      return window.innerHeight;
+    };
+
     const dock = () => {
       if (phaseRef.current === 'docked') return;
       autoCenteringRef.current = false;
@@ -436,7 +455,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         window.cancelAnimationFrame(centerScrollFrameRef.current);
         centerScrollFrameRef.current = null;
       }
-      const releaseHeight = window.innerHeight;
+      const releaseHeight = getDockedHeight();
       scene.style.height = `${releaseHeight}px`;
       if (logoFlight) logoFlight.dataset.flying = 'false';
       setPhase('docked');
@@ -603,6 +622,10 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     const handleScroll = () => updateTravel();
 
     const resize = () => {
+      if (phaseRef.current === 'docked') {
+        scene.style.height = `${getDockedHeight()}px`;
+      }
+
       const width = Math.max(1, stage.clientWidth || window.innerWidth);
       const height = Math.max(1, stage.clientHeight || window.innerHeight);
       dpr = Math.min(window.devicePixelRatio || 1, 2);

@@ -1,5 +1,6 @@
 import React from 'react';
 import teamData from '../data/team.json';
+import DepthCarousel from '../components/DepthCarousel';
 
 interface FacultyMember {
   id: string;
@@ -28,15 +29,40 @@ export const Team: React.FC = () => {
     { title: 'EXECUTIVES', members: students.slice(0, 8) },
     { title: 'CO-EXECUTIVES', members: students.slice(8) },
   ].filter((group) => group.members.length > 0);
-  const studentCarouselRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+  const [activeGroupIndex, setActiveGroupIndex] = React.useState(0);
+  const [initialSlide, setInitialSlide] = React.useState(0);
+  const [groupMenuOpen, setGroupMenuOpen] = React.useState(false);
+  const [studentSectionCentered, setStudentSectionCentered] = React.useState(false);
+  const studentSectionRef = React.useRef<HTMLElement>(null);
+  const activeGroup = studentGroups[activeGroupIndex];
+  const otherGroup = studentGroups.find((_, index) => index !== activeGroupIndex);
 
-  const scrollStudentCarousel = (index: number, direction: -1 | 1) => {
-    const carousel = studentCarouselRefs.current[index];
-    carousel?.scrollBy({
-      left: carousel.clientWidth * direction,
-      behavior: 'smooth',
-    });
-  };
+  React.useEffect(() => {
+    const section = studentSectionRef.current;
+    if (!section) return;
+
+    let animationFrame = 0;
+    const updateCenteredState = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(() => {
+        const bounds = section.getBoundingClientRect();
+        const sectionCenter = bounds.top + bounds.height / 2;
+        const viewportCenter = window.innerHeight / 2;
+        const tolerance = Math.min(140, window.innerHeight * 0.18);
+        setStudentSectionCentered(Math.abs(sectionCenter - viewportCenter) <= tolerance);
+      });
+    };
+
+    window.addEventListener('scroll', updateCenteredState, { passive: true });
+    window.addEventListener('resize', updateCenteredState);
+    updateCenteredState();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('scroll', updateCenteredState);
+      window.removeEventListener('resize', updateCenteredState);
+    };
+  }, []);
 
   const UserPlaceholderIcon: React.FC<{ className?: string }> = ({ className = 'w-[48px] h-[48px]' }) => (
     <svg
@@ -115,89 +141,102 @@ export const Team: React.FC = () => {
       </section>
 
       {/* 3. Student Team */}
-      <section className="team-student-section bg-background">
+      <section
+        ref={studentSectionRef}
+        className="team-student-section bg-background"
+      >
         <div className="fluid-container py-lg md:py-xl lg:py-2xl flex flex-col gap-md">
           <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
             Student Team
           </h2>
 
-          {studentGroups.map((group, index) => (
-            <section
-              key={group.title}
-              className="student-team-group"
-              aria-labelledby={`student-group-${index}`}
-            >
-              <div className="vision-horizon team-divider" aria-hidden="true" />
-              <h3
-                id={`student-group-${index}`}
-                className="font-headline text-title-lg text-on-surface"
+          <div className="student-team-groups">
+            {activeGroup && (
+              <section
+                className="student-team-group"
+                aria-labelledby={`student-group-${activeGroupIndex}`}
               >
-                {group.title}
-              </h3>
-              <div className="student-carousel">
-                <button
-                  type="button"
-                  className="student-carousel__nav student-carousel__nav--previous"
-                  aria-label={`Scroll ${group.title} left`}
-                  onClick={() => scrollStudentCarousel(index, -1)}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
+                <div className="vision-horizon team-divider" aria-hidden="true" />
                 <div
-                  className="student-carousel__track"
-                  ref={(element) => {
-                    studentCarouselRefs.current[index] = element;
+                  className="student-team-group__switcher"
+                  onMouseEnter={() => setGroupMenuOpen(true)}
+                  onMouseLeave={() => setGroupMenuOpen(false)}
+                  onFocus={() => setGroupMenuOpen(true)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setGroupMenuOpen(false);
+                    }
                   }}
                 >
-                  {group.members.map((student) => (
-                    <article
-                      key={student.id}
-                      className="student-team-card student-carousel__card"
+                  <h3
+                    id={`student-group-${activeGroupIndex}`}
+                    className="font-headline text-title-lg text-on-surface"
+                  >
+                    <button
+                      type="button"
+                      className="student-team-group__trigger"
+                      aria-expanded={groupMenuOpen}
+                      aria-controls="student-team-group-menu"
+                      onClick={() => setGroupMenuOpen(true)}
                     >
-                      {student.photo ? (
-                        <img
-                          src={student.photo}
-                          alt={`Photo of ${student.name}`}
-                          className="student-team-card__photo"
-                        />
-                      ) : (
-                        <div
-                          role="img"
-                          aria-label={`Photo placeholder for ${student.name}`}
-                          className="student-team-card__photo student-team-card__photo--placeholder"
-                        >
-                          <UserPlaceholderIcon />
-                        </div>
-                      )}
-                      <div className="student-team-card__details">
-                        <h4 className="font-headline text-title-md">
-                          {student.name}
-                        </h4>
-                        <p className="student-team-card__role font-label text-body-sm font-semibold">
-                          {student.role}
-                        </p>
-                        <p className="student-team-card__meta font-body text-body-sm">
-                          {student.department} · {student.year}
-                        </p>
-                      </div>
-                    </article>
-                  ))}
+                      {activeGroup.title}
+                      <svg viewBox="0 0 20 20" aria-hidden="true">
+                        <path d="m5 7.5 5 5 5-5" />
+                      </svg>
+                    </button>
+                  </h3>
+                  {otherGroup && groupMenuOpen && (
+                    <div
+                      id="student-team-group-menu"
+                      className="student-team-group__menu"
+                      aria-label="Switch student team group"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveGroupIndex((index) => (index + 1) % studentGroups.length);
+                          setInitialSlide(0);
+                          setGroupMenuOpen(false);
+                        }}
+                      >
+                        {otherGroup.title}
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  className="student-carousel__nav student-carousel__nav--next"
-                  aria-label={`Scroll ${group.title} right`}
-                  onClick={() => scrollStudentCarousel(index, 1)}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </div>
-            </section>
-          ))}
+                <DepthCarousel
+                  key={activeGroup.title}
+                  label={activeGroup.title}
+                  initialIndex={initialSlide}
+                  autoplay={studentSectionCentered}
+                  autoplayDelay={4000}
+                  loop={false}
+                  onComplete={studentGroups.length > 1
+                    ? () => {
+                      setActiveGroupIndex((index) => (index + 1) % studentGroups.length);
+                      setInitialSlide(0);
+                      setGroupMenuOpen(false);
+                    }
+                    : undefined}
+                  onPreviousAtStart={activeGroupIndex > 0
+                    ? () => {
+                      setActiveGroupIndex((index) => index - 1);
+                      setInitialSlide(studentGroups[activeGroupIndex - 1].members.length - 1);
+                      setGroupMenuOpen(false);
+                    }
+                    : undefined}
+                  items={activeGroup.members.map((student) => ({
+                    id: student.id,
+                    image: student.photo ?? undefined,
+                    alt: `Photo of ${student.name}`,
+                    name: student.name,
+                    role: student.role,
+                    meta: `${student.department} · ${student.year}`,
+                  }))}
+                />
+              </section>
+            )}
+          </div>
         </div>
       </section>
     </>

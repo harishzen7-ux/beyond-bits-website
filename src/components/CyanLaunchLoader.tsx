@@ -130,7 +130,7 @@ const styles = `
     inset: 0;
     background: var(--black);
     clip-path: circle(150vmax at var(--iris-x) var(--iris-y));
-    animation: cyan-launch-collapse 1200ms 3800ms cubic-bezier(.65, 0, .35, 1) forwards;
+    animation: cyan-launch-collapse 1500ms 3800ms cubic-bezier(.42, 0, .58, 1) forwards;
     will-change: clip-path;
   }
 
@@ -147,8 +147,8 @@ const styles = `
     pointer-events: none;
     transform: translate(-50%, -50%);
     animation:
-      cyan-launch-boundary-scale 1200ms 3800ms cubic-bezier(.65, 0, .35, 1) forwards,
-      cyan-launch-boundary-glow 1200ms 3800ms ease-in-out forwards;
+      cyan-launch-boundary-scale 1500ms 3800ms cubic-bezier(.42, 0, .58, 1) forwards,
+      cyan-launch-boundary-glow 1500ms 3800ms ease-in-out forwards;
     will-change: transform, opacity;
   }
 
@@ -194,7 +194,7 @@ const styles = `
     height: .68em;
     opacity: 0;
     animation: cyan-launch-in 460ms 610ms ease-out forwards,
-      cyan-launch-out 480ms 4520ms ease-in forwards;
+      cyan-launch-out 600ms 4700ms ease-in forwards;
   }
 
   .cyan-launch__mark::before {
