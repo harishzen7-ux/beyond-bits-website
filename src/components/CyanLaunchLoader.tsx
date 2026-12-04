@@ -87,7 +87,7 @@ export default function CyanLaunchLoader({
           completionTimer.current = window.setTimeout(() => {
             completionTimer.current = null;
             setFinished(true);
-          }, 2000);
+          }, 300);
         }}
       />
       <div className="cyan-launch__boundary" aria-hidden="true" />
@@ -123,7 +123,7 @@ const styles = `
   .cyan-launch {
     --black: #000;
     --white: #f4faff;
-    --cyan: #64eeff;
+    --cyan: #00CCFF;
     --iris-x: 64%;
     --iris-y: 46.8%;
     position: fixed;
@@ -217,12 +217,12 @@ const styles = `
     position: absolute;
     width: .62em;
     height: .62em;
-    border: max(1px, .03em) solid rgba(100, 238, 255, .16);
+    border: max(1px, .03em) solid rgba(0, 204, 255, .16);
     border-top-color: var(--cyan);
-    border-right-color: rgba(100, 238, 255, .72);
-    border-bottom-color: rgba(100, 238, 255, .4);
+    border-right-color: rgba(0, 204, 255, .72);
+    border-bottom-color: rgba(0, 204, 255, .4);
     border-radius: 50%;
-    box-shadow: 0 0 .1em rgba(100, 238, 255, .18);
+    box-shadow: 0 0 .1em rgba(0, 204, 255, .18);
     pointer-events: none;
     animation: cyan-launch-spin 900ms linear infinite;
   }
@@ -235,8 +235,8 @@ const styles = `
     background: var(--white);
     box-shadow:
       0 0 .04em .01em rgba(244, 250, 255, .55),
-      0 0 .12em .025em rgba(100, 238, 255, .42),
-      0 0 .24em .04em rgba(100, 238, 255, .22);
+      0 0 .12em .025em rgba(0, 204, 255, .42),
+      0 0 .24em .04em rgba(0, 204, 255, .22);
   }
 
   @keyframes cyan-launch-in { from { opacity: 0; } to { opacity: 1; } }

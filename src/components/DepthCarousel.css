@@ -9,7 +9,7 @@
 
 .depth-carousel:focus-visible,
 .depth-carousel button:focus-visible {
-  outline: 2px solid #aee6fb;
+  outline: 2px solid #00CCFF;
   outline-offset: 3px;
 }
 
@@ -55,7 +55,11 @@
   grid-template-rows: minmax(0, 1fr) auto;
   border: 1px solid #253542;
   padding: 15px;
-  background: linear-gradient(160deg, #0d1923, #080e17);
+  background: linear-gradient(
+    160deg,
+    rgba(13, 25, 35, 0.64),
+    rgba(8, 14, 23, 0.64)
+  );
 }
 
 .depth-carousel__card::after {
@@ -79,7 +83,7 @@
 }
 
 .depth-carousel__card--profile .depth-carousel__portrait {
-  border: 1px solid rgba(174, 230, 251, 0.12);
+  border: 1px solid rgba(0, 204, 255, 0.12);
   border-radius: 14px;
 }
 
@@ -107,6 +111,7 @@
   display: grid;
   gap: 5px;
   padding: 16px 5px 4px;
+  opacity: var(--dc-caption-opacity, 1);
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -130,7 +135,7 @@
 }
 
 .depth-carousel__role {
-  color: #aee6fb;
+  color: #00CCFF;
 }
 
 .depth-carousel__meta {
@@ -150,8 +155,8 @@
   top: 50%;
   transform: translateY(-50%);
   display: grid;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border: 1px solid rgb(199 221 246 / 26%);
   border-radius: 50%;
@@ -162,7 +167,7 @@
 }
 
 .depth-carousel__arrow:hover:enabled {
-  border-color: #aee6fb;
+  border-color: #00CCFF;
   background: #122935;
 }
 
@@ -214,7 +219,7 @@
 }
 
 .depth-carousel__dot:hover::before {
-  background: #aee6fb;
+  background: #00CCFF;
 }
 
 .depth-carousel__dot[aria-current="true"]::before {
@@ -229,8 +234,8 @@
   }
 
   .depth-carousel__arrow {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
   }
 
   .depth-carousel__controls + .depth-carousel__dots {

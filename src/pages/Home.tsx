@@ -282,29 +282,43 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
                   className="known-reveal known-story known-club-intro font-body text-body-lg text-pretty"
                   data-reading-reveal
                 >
-                  That’s the question behind the foundation of{' '}<span className="known-club-intro__highlight">Beyond Bits</span>, the student-led quantum computing club at <span className="known-club-intro__highlight">Rajalakshmi Engineering College</span>.
+                  That’s the question behind the foundation of{' '}<span className="known-club-intro__highlight">Beyond Bits (BNB)</span>, the student-led quantum computing club at <span className="known-club-intro__highlight">Rajalakshmi Engineering College</span>.
                 </p>
 
-                <p
-                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
+                <div
+                  className="known-journey known-reveal"
                   data-reading-reveal
                 >
-                  It&apos;s a place for students who aren&apos;t satisfied with simply knowing the answers. It&apos;s for those who want to understand the questions behind them.
-                </p>
+                  <article className="known-journey__card">
+                    <p className="known-journey__step font-label">01 / CURIOSITY</p>
+                    <div className="known-journey__content">
+                      <h3 className="known-journey__title font-headline">Explore what&apos;s next</h3>
+                      <p className="known-journey__copy font-body text-pretty">
+                        It&apos;s a place for anyone who wants to broaden their skill set by exploring emerging technologies that may play a major role in the near future.
+                      </p>
+                    </div>
+                  </article>
 
-                <p
-                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
-                  data-reading-reveal
-                >
-                  We start with small experiments. Build a circuit with one qubit, measure it, and see what happens when you run it again. Change a gate and see how the results shift. Those simple experiments give us something concrete to talk about when we get to bigger ideas like superposition and entanglement.
-                </p>
+                  <article className="known-journey__card known-journey__card--featured">
+                    <p className="known-journey__step font-label">02 / EXPERIMENT</p>
+                    <div className="known-journey__content">
+                      <h3 className="known-journey__title font-headline">Learn by building</h3>
+                      <p className="known-journey__copy font-body text-pretty">
+                        We start with small experiments. Build a circuit with one qubit, measure it, and see what happens when you run it again. Change a gate and see how the results shift. Those simple experiments give us something concrete to talk about when we get to bigger ideas like superposition and entanglement.
+                      </p>
+                    </div>
+                  </article>
 
-                <p
-                  className="known-reveal known-story font-body text-body-lg text-on-surface-muted text-pretty"
-                  data-reading-reveal
-                >
-                  From there, we ask what quantum computers might be useful for, where classical methods still work best, and how the two can work together.
-                </p>
+                  <article className="known-journey__card">
+                    <p className="known-journey__step font-label">03 / PERSPECTIVE</p>
+                    <div className="known-journey__content">
+                      <h3 className="known-journey__title font-headline">Connect the dots</h3>
+                      <p className="known-journey__copy font-body text-pretty">
+                        From there, we ask what quantum computers might be useful for, where classical methods still work best, and how the two can work together.
+                      </p>
+                    </div>
+                  </article>
+                </div>
               </div>
             </div>
           </div>

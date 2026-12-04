@@ -116,6 +116,7 @@ export default function DepthCarousel({
         ? clamp((count - NEAR_SIDE - rear) / (1 - NEAR_SIDE), 0, 1)
         : 1;
       const opacity = visibility * wrapFade;
+      const captionOpacity = Math.max(0.08, 1 - rear * 0.85);
       const scale = scaleRef.current;
       const cardBlur = distance > 0
         ? Math.min(maxBlur, distance * blurStep) * scale
@@ -127,6 +128,7 @@ export default function DepthCarousel({
       card.style.filter = cardBlur > 0 ? `blur(${cardBlur}px)` : 'none';
       card.style.zIndex = String(1000 - Math.round(distance * 100));
       card.style.pointerEvents = opacity > 0.2 && forward === 0 ? 'auto' : 'none';
+      card.style.setProperty('--dc-caption-opacity', String(captionOpacity));
       card.style.setProperty('--dc-tint-opacity', String(clamp(rear * falloff * 0.55, 0, 0.42)));
     });
   }, [blur, count, depth, direction, falloff, loop, rearCards, spread, tilt]);

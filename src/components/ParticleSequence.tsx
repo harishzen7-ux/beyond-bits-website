@@ -108,9 +108,18 @@ function capParticleCount(points: Float32Array, maxCount: number): Float32Array 
   if (particleCount <= maxCount) return points;
 
   const cappedPoints = new Float32Array(maxCount * STRIDE);
-  for (let i = 0; i < maxCount; i++) {
-    const sourceOffset = Math.floor(i * particleCount / maxCount) * STRIDE;
-    cappedPoints.set(points.subarray(sourceOffset, sourceOffset + STRIDE), i * STRIDE);
+  cappedPoints.set(points.subarray(0, maxCount * STRIDE));
+  let state = 517913;
+  for (let i = maxCount; i < particleCount; i++) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const candidate = Math.floor((state / 4294967296) * (i + 1));
+    if (candidate < maxCount) {
+      const sourceOffset = i * STRIDE;
+      cappedPoints.set(
+        points.subarray(sourceOffset, sourceOffset + STRIDE),
+        candidate * STRIDE,
+      );
+    }
   }
   return cappedPoints;
 }
@@ -181,7 +190,7 @@ const vertexSource = `
       * 0.78 * uDpr * perspective;
     float mobileLogoBoost = 1.0
       + (1.0 - smoothstep(480.0, 640.0, uViewport.x / uDpr)) * 0.35;
-    float logoSize = max(0.9, uScale * 5.0 / 794.0 * mobileLogoBoost);
+    float logoSize = max(1.1, uScale * 7.5 / 794.0 * mobileLogoBoost);
     float arrivalSpeed = 4.0 * arrive * (1.0 - arrive);
     float sparkScale = 1.0 + spark * (energy * 2.2 + arrivalSpeed * 1.5);
     vSize = mix(dustSize, logoSize, settled);
@@ -221,7 +230,7 @@ const fragmentSource = `
   void main() {
     vec2 point = (gl_PointCoord - 0.5) * 2.0;
     float lengthFromCenter = length(point);
-    float feather = mix(0.2, 0.62, vSettled);
+    float feather = mix(0.2, 0.76, vSettled);
     float opacity = (1.0 - smoothstep(feather, 1.0, lengthFromCenter)) * vColor.a;
     opacity *= mix(min(1.0, vSize), 1.0, vSettled);
     gl_FragColor = vec4(vColor.rgb * opacity, opacity);
@@ -304,8 +313,9 @@ function createCanvasRenderer(
   if (!context) throw new Error('Canvas 2D particle rendering is unavailable.');
 
   const particles: CanvasParticle[] = [];
-  const sampleStride = mobile ? 3 : 4;
-  for (let i = 0; i < points.length; i += STRIDE * sampleStride) {
+  const sampleThreshold = 0.5;
+  for (let i = 0; i < points.length; i += STRIDE) {
+    if (points[i + 11] >= sampleThreshold) continue;
     particles.push({
       u: points[i],
       v: points[i + 1],
@@ -342,6 +352,7 @@ function createCanvasRenderer(
       const x = (mix(airX, particle.u, arrive) + bend * particle.z * 0.77) * depth;
       const y = (mix(airY, particle.v, arrive) - bend * particle.x * 0.68) * depth;
       const size = dpr * (particle.seed > 0.955 ? 2.5 : 1.15) * 0.78 * depth
+        * (1 + 3.2 * settled)
         * (mobile ? 1 + 0.35 * arrive : 1);
       context.fillStyle = arrive > 0.62 ? particle.color : (particle.z > 0.12 ? '#72bbff' : '#2866d9');
       const cloudVisibility = !mobile || particle.seed >= PHONE_CLOUD_PARTICLE_CUTOFF
@@ -744,11 +755,13 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
 
       draw?.(progressRef.current, clock, dpr, markScale);
       const handingOffLogo = phaseRef.current === 'holding' || phaseRef.current === 'flight';
+      const settledReveal = ease(0.82, 0.94, progressRef.current);
       const reveal = reducedMotionRef.current
         ? 1
-        : handingOffLogo
-          ? ease(0, 1, (now - holdStartedAt) / LOGO_REVEAL_DURATION_MS)
-          : 0;
+        : Math.max(
+          settledReveal,
+          handingOffLogo ? ease(0, 1, (now - holdStartedAt) / LOGO_REVEAL_DURATION_MS) : 0,
+        );
       if (renderer === 'webgl') {
         webglCanvas.style.opacity = String(1 - reveal);
         logoFlight.style.opacity = String(reveal);

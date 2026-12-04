@@ -215,6 +215,7 @@ export const Team: React.FC = () => {
                 </div>
                 <DepthCarousel
                   key={activeGroup.title}
+                  className="student-team-carousel-enter"
                   label={activeGroup.title}
                   initialIndex={initialSlide}
                   autoplay={studentSectionCentered}

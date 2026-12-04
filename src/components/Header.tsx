@@ -6,6 +6,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activePath, setActivePath] = useState('#home');
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const navItems = [
     { name: 'Home', path: '#home' },
@@ -26,6 +27,41 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMenuOpen]);
+
+  useEffect(() => {
+    const sections = navItems
+      .map(({ path }) => document.querySelector<HTMLElement>(path))
+      .filter((section): section is HTMLElement => section !== null);
+    if (sections.length === 0) return;
+
+    let frame = 0;
+    const updateActivePath = () => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        const activationPoint = Math.min(window.innerHeight * 0.35, 180);
+        let currentSection = sections[0];
+
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top > activationPoint) break;
+          currentSection = section;
+        }
+
+        setActivePath(`#${currentSection.id}`);
+      });
+    };
+
+    window.addEventListener('scroll', updateActivePath, { passive: true });
+    window.addEventListener('resize', updateActivePath);
+    window.addEventListener('hashchange', updateActivePath);
+    updateActivePath();
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateActivePath);
+      window.removeEventListener('resize', updateActivePath);
+      window.removeEventListener('hashchange', updateActivePath);
+    };
+  }, []);
 
   return (
     <>
@@ -80,7 +116,11 @@ export const Header: React.FC<HeaderProps> = ({ introDocked }) => {
                 key={item.path}
                 href={item.path}
                 className="nav-link inline-flex items-center min-h-[44px] px-sm text-on-surface-muted hover:text-on-surface active:text-interactive focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors duration-state-change ease-state-change"
-                onClick={() => setIsMenuOpen(false)}
+                aria-current={activePath === item.path ? 'location' : undefined}
+                onClick={() => {
+                  setActivePath(item.path);
+                  setIsMenuOpen(false);
+                }}
               >
                 <span className="font-label text-body-sm">{item.name}</span>
               </a>

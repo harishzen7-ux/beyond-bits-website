@@ -22,7 +22,7 @@ const introduction =
   'Beyond Bits is a student-run club for anyone curious about quantum computing. Members lead workshops, build projects together, and share what they learn at club meetups.';
 
 const communityInvitation = [
-  'If you love tech, this is a place where you can start, ask questions and grow.',
+  'If you are interested in future tech, collaboration, and quantum computing, this is the right place to learn and grow.',
   'Whether you’re taking your first step into technology or already exploring advanced concepts, BNB gives you the opportunity to learn, contribute and discover what you’re capable of.',
 ];
 

@@ -14,6 +14,7 @@ interface DepthCarouselProps {
   autoplay?: boolean;
   autoplayDelay?: number;
   loop?: boolean;
+  className?: string;
   onComplete?: () => void;
   onPreviousAtStart?: () => void;
 }

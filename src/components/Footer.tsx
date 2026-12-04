@@ -132,6 +132,7 @@ export const Footer: React.FC = () => (
 
       <div className="bnb-footer__bottom">
         <p>© {new Date().getFullYear()} Beyond Bits. All rights reserved.</p>
+        <p className="bnb-footer__descriptor">The Quantum and Future Computing Club</p>
       </div>
     </div>
   </footer>
