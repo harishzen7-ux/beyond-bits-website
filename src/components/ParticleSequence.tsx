@@ -23,8 +23,9 @@ const STRIDE = 12;
 const FIRST_VISIBLE_PROGRESS = 0.25;
 const INTRO_SCROLL_VIEWS = 1.05;
 const CENTER_REACHED_TOLERANCE_PX = 2;
-const MIN_MOBILE_PARTICLE_DENSITY = 0.5;
-const MAX_MOBILE_PARTICLE_COUNT = 30_000;
+const MIN_MOBILE_PARTICLE_DENSITY = 0.2;
+const MAX_MOBILE_PARTICLE_COUNT = 4_000;
+const MAX_MOBILE_FALLBACK_PARTICLE_COUNT = 1_600;
 const MAX_DESKTOP_PARTICLE_COUNT = 50_000;
 const PHONE_CLOUD_PARTICLE_CUTOFF = 0.75;
 const CENTER_GESTURE_QUIET_MS = 240;
@@ -61,7 +62,7 @@ function buildParticles(image: HTMLImageElement, density = 1): Float32Array {
     return state / 4294967296;
   };
   const points: number[] = [];
-  const grid = 1.15;
+  const grid = 1.15 / Math.sqrt(Math.max(0.01, Math.min(1, density)));
   const rows = Math.ceil(image.height / grid);
   const cols = Math.ceil(image.width / grid);
 
@@ -73,7 +74,7 @@ function buildParticles(image: HTMLImageElement, density = 1): Float32Array {
 
       const index = (Math.floor(py) * image.width + Math.floor(px)) * 4;
       const coverage = pixels[index + 3] / 255;
-      if (coverage < 0.2 || (density < 1 && random() > density)) continue;
+      if (coverage < 0.2) continue;
 
       const radius = Math.pow(random(), 1.1) * (1.03 + random() * 0.19);
       const branch = Math.floor(random() * 4) * Math.PI / 2;
@@ -389,6 +390,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
   const touchGestureCanStartSequenceRef = useRef(false);
   const onDockedRef = useRef(onDocked);
   const flightStartRef = useRef({ x: 0, y: 0, width: 0 });
+  const flightTargetRef = useRef({ x: 0, y: 0, width: 0 });
   const [phase, setPhaseState] = useState<Phase>('intro');
   const [showScrollHint, setShowScrollHint] = useState(false);
 
@@ -693,7 +695,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       const touchOptimized = width <= 640
         || (width <= 1024 && window.matchMedia('(any-pointer: coarse)').matches);
       dpr = touchOptimized
-        ? Math.min(Math.max(devicePixelRatio, 1), 1.5)
+        ? 1
         : Math.min(devicePixelRatio, 2);
       const canvasWidth = Math.max(1, Math.round(width * dpr));
       const canvasHeight = Math.max(1, Math.round(height * dpr));
@@ -713,15 +715,23 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         console.error('Beyond Bits logo flight could not find the header logo slot.');
         return;
       }
+      const stageBounds = stage.getBoundingClientRect();
+      const targetBounds = headerLogo.getBoundingClientRect();
       flightStartRef.current = {
-        x: logoBounds.left + logoBounds.width / 2,
-        y: logoBounds.top + logoBounds.height / 2,
+        x: logoBounds.left - stageBounds.left,
+        y: logoBounds.top - stageBounds.top,
         width: logoBounds.width,
       };
-      logoFlight.style.position = 'fixed';
-      logoFlight.style.left = `${flightStartRef.current.x}px`;
-      logoFlight.style.top = `${flightStartRef.current.y}px`;
-      logoFlight.style.transform = 'translate(-50%, -50%)';
+      flightTargetRef.current = {
+        x: targetBounds.left - stageBounds.left,
+        y: targetBounds.top - stageBounds.top,
+        width: targetBounds.width,
+      };
+      logoFlight.style.position = 'absolute';
+      logoFlight.style.left = '0';
+      logoFlight.style.top = '0';
+      logoFlight.style.transformOrigin = 'top left';
+      logoFlight.style.transform = `translate3d(${flightStartRef.current.x}px, ${flightStartRef.current.y}px, 0)`;
       logoFlight.style.opacity = '1';
       logoFlight.dataset.flying = 'true';
       flightStartedAt = now;
@@ -732,7 +742,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
       if (!active || phaseRef.current === 'docked') return;
       frame = 0;
       if (document.hidden || !stageVisible) return;
-      const mobileFrameInterval = stage.clientWidth <= 640 ? 1000 / 60 : 0;
+      const mobileFrameInterval = stage.clientWidth <= 640 ? 1000 / 30 : 0;
       if (mobileFrameInterval > 0 && lastRenderTime && now - lastRenderTime < mobileFrameInterval) {
         frame = window.requestAnimationFrame(render);
         return;
@@ -753,7 +763,9 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         }
       }
 
-      draw?.(progressRef.current, clock, dpr, markScale);
+      if (phaseRef.current !== 'flight') {
+        draw?.(progressRef.current, clock, dpr, markScale);
+      }
       const handingOffLogo = phaseRef.current === 'holding' || phaseRef.current === 'flight';
       const settledReveal = ease(0.82, 0.94, progressRef.current);
       const reveal = reducedMotionRef.current
@@ -775,32 +787,27 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           ? 4 * amount * amount * amount
           : 1 - Math.pow(-2 * amount + 2, 3) / 2;
         const start = flightStartRef.current;
-        const headerLogo = document.querySelector<HTMLImageElement>('[data-brand-logo]');
-        if (headerLogo) {
-          const target = headerLogo.getBoundingClientRect();
-          const startX = start.x;
-          const startY = start.y;
-          const endX = target.left + target.width / 2;
-          const endY = target.top + target.height / 2;
-          const control1X = startX + (endX - startX) * 0.22;
-          const control1Y = startY - window.innerHeight * 0.1;
-          const control2X = startX + (endX - startX) * 0.8;
-          const control2Y = endY + window.innerHeight * 0.05;
-          const inverse = 1 - eased;
-          const x = inverse ** 3 * startX
-            + 3 * inverse ** 2 * eased * control1X
-            + 3 * inverse * eased ** 2 * control2X
-            + eased ** 3 * endX;
-          const y = inverse ** 3 * startY
-            + 3 * inverse ** 2 * eased * control1Y
-            + 3 * inverse * eased ** 2 * control2Y
-            + eased ** 3 * endY;
-          const width = mix(start.width, target.width, eased);
-          logoFlight.style.left = `${x}px`;
-          logoFlight.style.top = `${y}px`;
-          logoFlight.style.width = `${width}px`;
-          logoFlight.style.setProperty('--flight-progress', String(amount));
-        }
+        const target = flightTargetRef.current;
+        const startX = start.x;
+        const startY = start.y;
+        const endX = target.x;
+        const endY = target.y;
+        const control1X = startX + (endX - startX) * 0.22;
+        const control1Y = startY - window.innerHeight * 0.1;
+        const control2X = startX + (endX - startX) * 0.8;
+        const control2Y = endY + window.innerHeight * 0.05;
+        const inverse = 1 - eased;
+        const x = inverse ** 3 * startX
+          + 3 * inverse ** 2 * eased * control1X
+          + 3 * inverse * eased ** 2 * control2X
+          + eased ** 3 * endX;
+        const y = inverse ** 3 * startY
+          + 3 * inverse ** 2 * eased * control1Y
+          + 3 * inverse * eased ** 2 * control2Y
+          + eased ** 3 * endY;
+        const scale = mix(1, target.width / Math.max(start.width, 1), eased);
+        logoFlight.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+        logoFlight.style.setProperty('--flight-progress', String(amount));
 
         if (amount >= 1) {
           dock();
@@ -865,6 +872,9 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         points,
         touchOptimized ? MAX_MOBILE_PARTICLE_COUNT : MAX_DESKTOP_PARTICLE_COUNT,
       );
+      const fallbackPoints = touchOptimized
+        ? capParticleCount(displayPoints, MAX_MOBILE_FALLBACK_PARTICLE_COUNT)
+        : displayPoints;
       scene.dataset.particleCount = String(displayPoints.length / STRIDE);
       try {
         draw = createWebGLRenderer(webglCanvas, displayPoints);
@@ -881,7 +891,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           console.error('WebGL particle context was lost; switching to Canvas 2D.');
           try {
             renderer = 'canvas2d';
-            draw = createCanvasRenderer(fallbackCanvas, displayPoints, mobile);
+          draw = createCanvasRenderer(fallbackCanvas, fallbackPoints, mobile);
             webglCanvas.style.display = 'none';
             fallbackCanvas.style.display = 'block';
             resize();
@@ -891,7 +901,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         }, { once: true });
       } else {
         renderer = 'canvas2d';
-        draw = createCanvasRenderer(fallbackCanvas, displayPoints, mobile);
+        draw = createCanvasRenderer(fallbackCanvas, fallbackPoints, mobile);
         webglCanvas.style.display = 'none';
         fallbackCanvas.style.display = 'block';
       }

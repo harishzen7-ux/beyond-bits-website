@@ -458,11 +458,11 @@ const Particles = ({
     let visible = true;
 
     const rebuild = s => {
-      const key = `${s.count}|${s.variation}|${s.colors.join(',')}|${s.lightMode ? 1 : 0}`;
+      const total = view.width <= 640 ? Math.min(s.count, 48) : s.count;
+      const key = `${total}|${s.variation}|${s.colors.join(',')}|${s.lightMode ? 1 : 0}`;
       if (key === cloud.key) return;
       cloud.key = key;
       const next = seeded(s.variation * 7919 + 1);
-      const total = s.count;
       const positions = new Float32Array(total * 3);
       const randoms = new Float32Array(total * 4);
       const tints = new Float32Array(total * 3);
@@ -725,7 +725,7 @@ const Particles = ({
         last = 0;
         return;
       }
-      const mobileFrameInterval = view.width <= 640 ? 1000 / 60 : 0;
+      const mobileFrameInterval = view.width <= 640 ? 1000 / 30 : 0;
       if (mobileFrameInterval > 0 && last && now - last < mobileFrameInterval) {
         raf = requestAnimationFrame(frame);
         return;
@@ -776,7 +776,7 @@ const Particles = ({
       const height = Math.max(1, container.clientHeight);
       const ratio = Math.min(
         s.dpr || window.devicePixelRatio || 1,
-        width <= 640 ? 1.5 : 2,
+        width <= 640 ? 1.25 : 2,
       );
       view.width = width;
       view.height = height;

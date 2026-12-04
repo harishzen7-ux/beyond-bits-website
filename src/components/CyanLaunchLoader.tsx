@@ -26,13 +26,18 @@ export default function CyanLaunchLoader({
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame: number | null = null;
     const startedAt = performance.now();
+    const frameInterval = window.matchMedia("(max-width: 640px)").matches ? 1000 / 30 : 0;
+    let lastProgressUpdate = startedAt - frameInterval;
     const stopProgress = () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
     };
     const updateProgress = (now: number) => {
       const fraction = Math.min(1, Math.max(0, (now - startedAt) / 1450));
-      setProgress(Math.round(100 * fraction));
+      if (fraction >= 1 || now - lastProgressUpdate >= frameInterval) {
+        setProgress(Math.round(100 * fraction));
+        lastProgressUpdate = now;
+      }
       if (fraction < 1) frame = window.requestAnimationFrame(updateProgress);
       else frame = null;
     };
