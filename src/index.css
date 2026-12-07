@@ -2416,3 +2416,160 @@ body:not(:has(:target)) .nav-link[href="#home"] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Vision, mission, and objectives: flat editorial treatment */
+#main-content .vmo-experience .vmo-section {
+  position: relative;
+  z-index: 1;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: #000000;
+  background-image: none;
+}
+
+.vmo-experience::before {
+  display: none;
+}
+
+.vmo-container {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+
+.vision-container,
+.mission-container,
+.objectives-container {
+  padding-block: clamp(3.75rem, 8vw, 7rem);
+}
+
+.vmo-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: baseline;
+  gap: 2rem;
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.vmo-kicker {
+  margin: 0;
+  color: #00CCFF;
+  font-family: "Manrope", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.vmo-label {
+  width: auto;
+  margin: 0;
+  color: #FFFFFF;
+  font-family: "Lexend", sans-serif;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.vision-statement {
+  max-width: none;
+  margin: 0;
+}
+
+.vision-statement::before,
+.mission-copy-line::before {
+  display: none;
+  content: none;
+}
+
+.vmo-copy-panel,
+.objective-row {
+  border-left: 3px solid #00CCFF;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background-color: #071019;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.mission-grid {
+  display: grid;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mission-copy-line {
+  margin: 0;
+}
+
+.objectives-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objective-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  margin: 0;
+}
+
+.objective-row:last-child {
+  grid-column: 1 / -1;
+}
+
+.objective-row::before,
+.objective-row::after {
+  display: none;
+  content: none;
+}
+
+.objective-number {
+  padding: 0;
+  color: #00CCFF;
+  font-family: "Lexend", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.objective-row p {
+  max-width: none;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+@media (max-width: 767px) {
+  .vision-container,
+  .mission-container,
+  .objectives-container {
+    padding-block: 3.75rem;
+  }
+
+  .vmo-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem;
+    margin-bottom: 1.75rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .objectives-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vmo-copy-panel,
+  .objective-row {
+    padding: 1.25rem;
+  }
+}

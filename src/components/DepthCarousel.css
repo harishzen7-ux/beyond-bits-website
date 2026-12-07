@@ -27,12 +27,17 @@
   inset: 0;
   transform-style: preserve-3d;
   touch-action: pan-y pinch-zoom;
-  cursor: grab;
   user-select: none;
 }
 
-.depth-carousel__stage:active {
-  cursor: grabbing;
+@media (hover: hover) and (pointer: fine) {
+  .depth-carousel__stage {
+    cursor: grab;
+  }
+
+  .depth-carousel__stage.is-dragging {
+    cursor: grabbing;
+  }
 }
 
 .depth-carousel__card {

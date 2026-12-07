@@ -350,12 +350,14 @@ export default function DepthCarousel({
       const distance = clamp(-direction * dx / stepWidth, -0.85, 0.85);
       const position = drag.start + distance;
       positionRef.current = loop ? position : clamp(position, 0, count - 1);
+      event.currentTarget.classList.add('is-dragging');
       draw(positionRef.current);
     }
   }
 
   function finishPointer(event) {
     const drag = dragRef.current;
+    event.currentTarget.classList.remove('is-dragging');
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
     if (!drag.moved) return;
