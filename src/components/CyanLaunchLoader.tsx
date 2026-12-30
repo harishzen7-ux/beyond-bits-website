@@ -20,7 +20,6 @@ export default function CyanLaunchLoader({
   const notified = useRef(false);
   const revealStarted = useRef(false);
   const collapseFinished = useRef(false);
-  const completionTimer = useRef<number | null>(null);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -54,10 +53,6 @@ export default function CyanLaunchLoader({
     return () => {
       stopProgress();
       preference.removeEventListener("change", handlePreferenceChange);
-      if (completionTimer.current !== null) {
-        window.clearTimeout(completionTimer.current);
-        completionTimer.current = null;
-      }
     };
   }, []);
 
@@ -89,10 +84,7 @@ export default function CyanLaunchLoader({
             || event.animationName === "cyan-launch-phone-fade";
           if (!revealAnimation || collapseFinished.current) return;
           collapseFinished.current = true;
-          completionTimer.current = window.setTimeout(() => {
-            completionTimer.current = null;
-            setFinished(true);
-          }, 300);
+          setFinished(true);
         }}
       />
       <div className="cyan-launch__boundary" aria-hidden="true" />

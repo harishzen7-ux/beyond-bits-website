@@ -112,6 +112,10 @@ html[data-loader-active="true"]::-webkit-scrollbar {
 }
 
 @media (min-width: 641px) {
+  .hero-display {
+    font-size: clamp(4rem, 8vw, 7.5rem);
+  }
+
   .hero-display > span {
     position: relative;
     top: -25px;

@@ -190,7 +190,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
             <span>WHAT&apos;S NEXT</span>
           </h1>
 
-          <div className="mt-16 md:mt-36 lg:mt-[200px] flex flex-col">
+          <div className="mt-16 md:mt-[120px] lg:mt-[160px] flex flex-col">
             <div className="flex flex-wrap items-center gap-sm">
               <a
                 href="#learning-path"
@@ -210,7 +210,7 @@ export const Home: React.FC<HomeProps> = ({ introDocked, onIntroDocked, children
               </a>
             </div>
 
-            <p className="hero-description mt-[50px] font-body text-body-md text-on-surface-muted max-w-[640px] text-pretty">
+            <p className="hero-description mt-[40px] font-body text-body-md text-on-surface-muted max-w-[640px] text-pretty">
               A student community exploring quantum computing<br className="hidden md:block" />
               {' '}through ideas, experiments, and collaboration.
             </p>
