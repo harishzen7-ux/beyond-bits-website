@@ -390,7 +390,6 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
   const touchGestureCanStartSequenceRef = useRef(false);
   const onDockedRef = useRef(onDocked);
   const flightStartRef = useRef({ x: 0, y: 0, width: 0 });
-  const flightTargetRef = useRef({ x: 0, y: 0, width: 0 });
   const [phase, setPhaseState] = useState<Phase>('intro');
   const [showScrollHint, setShowScrollHint] = useState(false);
 
@@ -421,6 +420,7 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
     let morphStartedAt = 0;
     let holdStartedAt = 0;
     let flightStartedAt = 0;
+    let flightTargetElement: HTMLImageElement | null = null;
 
     const setPhase = (next: Phase) => {
       phaseRef.current = next;
@@ -704,7 +704,9 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         if (canvas.height !== canvasHeight) canvas.height = canvasHeight;
       }
       markScale = Math.min(width * 0.42, height * 0.65, 510) * dpr;
-      logoFlight.style.width = `${2 * markScale / dpr}px`;
+      if (phaseRef.current !== 'flight') {
+        logoFlight.style.width = `${2 * markScale / dpr}px`;
+      }
       updateTravel();
     };
 
@@ -716,16 +718,11 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
         return;
       }
       const stageBounds = stage.getBoundingClientRect();
-      const targetBounds = headerLogo.getBoundingClientRect();
+      flightTargetElement = headerLogo;
       flightStartRef.current = {
         x: logoBounds.left - stageBounds.left,
         y: logoBounds.top - stageBounds.top,
         width: logoBounds.width,
-      };
-      flightTargetRef.current = {
-        x: targetBounds.left - stageBounds.left,
-        y: targetBounds.top - stageBounds.top,
-        width: targetBounds.width,
       };
       logoFlight.style.position = 'absolute';
       logoFlight.style.left = '0';
@@ -787,7 +784,18 @@ export const ParticleSequence: React.FC<ParticleSequenceProps> = ({ children, on
           ? 4 * amount * amount * amount
           : 1 - Math.pow(-2 * amount + 2, 3) / 2;
         const start = flightStartRef.current;
-        const target = flightTargetRef.current;
+        if (!flightTargetElement) {
+          console.error('Beyond Bits logo flight lost its header logo target.');
+          dock();
+          return;
+        }
+        const stageBounds = stage.getBoundingClientRect();
+        const targetBounds = flightTargetElement.getBoundingClientRect();
+        const target = {
+          x: targetBounds.left - stageBounds.left,
+          y: targetBounds.top - stageBounds.top,
+          width: targetBounds.width,
+        };
         const startX = start.x;
         const startY = start.y;
         const endX = target.x;
