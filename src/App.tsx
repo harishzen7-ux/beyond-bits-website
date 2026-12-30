@@ -11,7 +11,7 @@ export const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isHomeReady, setIsHomeReady] = useState(false);
   const [introDocked, setIntroDocked] = useState(false);
-  usePageTitle('Beyond Bits (BNB) — Quantum Computing Club · REC');
+  usePageTitle('BNB - BEYOND BITS REC');
 
   useLayoutEffect(() => {
     if (!isLoading) return;
